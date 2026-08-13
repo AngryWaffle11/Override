@@ -1,5 +1,8 @@
 #include "main.h"
 #include "munch/vars.hpp"
+#include "munch/gui.hpp"
+
+using namespace pros;
 
 void on_center_button() {
 }
@@ -11,13 +14,17 @@ void on_center_button() {
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-	pros::lcd::initialize();
-	pros::lcd::set_text(1, "Hello PROS User!");
-
-	pros::lcd::register_btn1_cb(on_center_button);
+	
 }
 
-void disabled() {}
+void disabled() {
+	// This loop should end automatically when the competition switch
+	// is changed to a different state
+	while (true){
+		// Continue printing to the brain screen even if the robot is disabled
+		updateScreen();
+	}
+}
 
 /**
  * Runs after initialize(), and before autonomous when connected to the Field
@@ -30,11 +37,23 @@ void disabled() {}
  */
 void competition_initialize() {}
 
-void autonomous() {}
+void autonomous() {
+	// Start a task to update screen information to not interfere with auton routes
+	Task TASKUPDATESCREEN(taskUpdateScreen);
+
+	// Auton selector logic should be here
+
+	TASKUPDATESCREEN.remove(); // ends the task to preserve processing power
+}
 
 void opcontrol() {
 	// All operator controls go here
 	while (true) {
+		// Update the brain screen if printWhileDriving is set to true
+		if (printWhileDriving){
+			updateScreen();
+		}
+
 		// Arcade control scheme
 		int dir = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
 		int turn = master.get_analog(ANALOG_RIGHT_X);  // Gets the turn left/right from right joystick
