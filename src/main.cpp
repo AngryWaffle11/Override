@@ -4,8 +4,6 @@
 
 using namespace pros;
 
-void on_center_button() {
-}
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -14,16 +12,16 @@ void on_center_button() {
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-	
+	// We will temporarily use the integrated gui
+    pros::lcd::initialize(); // starts the pros gui
+    pros::lcd::register_btn1_cb(onCenterButton);
+
+	Task TASKUPDATESCREEN(taskUpdateScreen);
 }
 
 void disabled() {
 	// This loop should end automatically when the competition switch
 	// is changed to a different state
-	while (true){
-		// Continue printing to the brain screen even if the robot is disabled
-		updateScreen();
-	}
 }
 
 /**
@@ -38,21 +36,12 @@ void disabled() {
 void competition_initialize() {}
 
 void autonomous() {
-	// Start a task to update screen information to not interfere with auton routes
-	Task TASKUPDATESCREEN(taskUpdateScreen);
 
-	// Auton selector logic should be here
-
-	TASKUPDATESCREEN.remove(); // ends the task to preserve processing power
 }
 
 void opcontrol() {
 	// All operator controls go here
 	while (true) {
-		// Update the brain screen if printWhileDriving is set to true
-		if (printWhileDriving){
-			updateScreen();
-		}
 
 		// Arcade control scheme
 		int dir = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
