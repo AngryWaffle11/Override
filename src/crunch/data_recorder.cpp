@@ -17,12 +17,12 @@ using namespace pros;
 // This is the early prototype right now. This will be more modular in the future
 // This records the torque on both sides of the drivetrain
 
-Motor l1(1);
-Motor l2(2);
-Motor l3(3);
-Motor r1(4);
-Motor r2(5);
-Motor r3(6);
+Motor l1(-10);
+Motor l2(-9);
+Motor l3(-8);
+Motor r1(20);
+Motor r2(19);
+Motor r3(18);
 
 int collectTestData(){
     // Tell gui that we are recording data

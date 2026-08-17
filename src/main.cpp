@@ -1,6 +1,7 @@
 #include "main.h"
 #include "munch/vars.hpp"
 #include "munch/gui.hpp"
+#include "munch/controls.hpp"
 
 using namespace pros;
 
@@ -44,6 +45,9 @@ void opcontrol() {
 		// Arcade control scheme
 		int dir = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
 		int turn = master.get_analog(ANALOG_RIGHT_X);  // Gets the turn left/right from right joystick
+		
+		updateDrivetrain(turn, dir);
+		
 		pros::delay(20);                               // Run for 20 ms then update
 	}
 }

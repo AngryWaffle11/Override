@@ -17,5 +17,5 @@
 inline pros::Controller master(CONTROLLER_MASTER);
 
 // define the drivetrain motors
-inline pros::MotorGroup leftMotors({1});
-inline pros::MotorGroup rightMotors({1});
+inline pros::MotorGroup leftMotors({-10, -9, -8});
+inline pros::MotorGroup rightMotors({20, 19, 18});
