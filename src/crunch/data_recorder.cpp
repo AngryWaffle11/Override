@@ -24,7 +24,10 @@ Motor r1(4);
 Motor r2(5);
 Motor r3(6);
 
-void collectTestData(){
+int collectTestData(){
+    // Tell gui that we are recording data
+    recording = true;
+
     // Move drive motors
     leftMotors.move(127);
     rightMotors.move(127);
@@ -59,5 +62,11 @@ void collectTestData(){
         // Get average
         averageSensorData = 
         (sensorData[0]+sensorData[1]+sensorData[2]+sensorData[3]+sensorData[4]+sensorData[5])/6;
+
+        delay(10);
     }
+    // Tell gui that we are done recording data
+    recording = false;
+
+    return 1;
 }
