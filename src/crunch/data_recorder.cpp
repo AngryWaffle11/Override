@@ -28,6 +28,11 @@ int collectTestData(){
     // Tell gui that we are recording data
     recording = true;
 
+    // Clear the sensor data array
+    for (int i = 0; i < 6; i++){
+        sensorData[i] = 0;
+    }
+
     // Move drive motors
     leftMotors.move(127);
     rightMotors.move(127);

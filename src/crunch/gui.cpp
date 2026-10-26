@@ -11,52 +11,47 @@
 
 #include "liblvgl/llemu.h" // IWYU pragma: keep
 #include "liblvgl/llemu.hpp"
-#include "liblvgl/misc/lv_area.h"
 #include "main.h" // IWYU pragma: keep
 #include <cstddef>
 #include "munch/data_recorder.hpp"
+#include "munch/ui.hpp"
+#include "munch/screens.hpp"
 
 using namespace pros;
 
 // Global variables
 int state = 0; // starts at 0, competition mode
 
-// gui
-lv_obj_t * mainScreen;
-lv_obj_t * label;
-lv_obj_t * button;
-
-lv_style_t basic;
 
 bool buttonflag = false; // This is a flag that is set when the button is clicked
+short buttonCount = 0; // This is for testing
 
 void buttonClicked(lv_event_t * e){
 //    lv_obj_t * btn = lv_event_get_target(e); // Access the button using pointer syntax
     buttonflag = true;
+    buttonCount++;
 }
 
 void printgui(){
-    // Create a new screen
-    mainScreen = lv_obj_create(NULL);
-    // Create a new button and label on the screen
-    button = lv_button_create(mainScreen);
-    label = lv_label_create(mainScreen);
-
-    // Configure button
-    lv_obj_set_size(button, 100, 50); //set the button size
-    lv_obj_align(button, LV_ALIGN_CENTER, 0, 0); // align the button on the screen
-    lv_obj_add_event_cb(button, buttonClicked, LV_EVENT_CLICKED, NULL);
-    // Configure button text
-    lv_label_set_text(label, "Hello World");
-    if (buttonflag){
-        lv_label_set_text(label, "Button Clicked");
-    }
-    lv_obj_align(label, LV_ALIGN_CENTER, 0, 0); // align the label on the screen
-    // Load the screen
+    formatMainScreen();
     lv_screen_load(mainScreen);
+    while (true){
+        menuButton.addAction(buttonClicked);
+        // Add a line of text to the queue
+        odometryData.bufferLine("Odometry Data: ");
+        if (buttonflag){
+            odometryData.bufferLine("Button clicked!");
+            odometryData.bufferLine("Button clicked %d times", buttonCount);
+        }
+        // display all queued text
+        odometryData.refresh_text();
+        crashIndicator.countTick();
+
+        pros::delay(50);
+    }
 }
 
-// Itterates over every row and fills it with whitespace
+// Iterates over every row and fills it with whitespace
 // ! Do not use lcd::clear(). Use this instead
 void clearScreen(){
     for (int row = 0; row < 8; row++){
@@ -107,20 +102,20 @@ void collectTestDataTask(){
     Task COLLECTTESTDATA(collectTestData);
 }
 
-// ! For documentation: This is a test for the gui
-void guiTest(){
+// This sets loads every screen
+void initializegui(){
     // Executes the gui test
     state = 3;
     // Ends the llemu which cannot run wile lvgl is running
     pros::lcd::shutdown();
+
+    // Initialize the gui
+    printf("Main screen loaded \n");
 }
 
 // This handles the gui state
 int count = 0;
 void updateScreen(){
-
-    // TODO - create state manager to contain custom gui
-
     // TODO - create state to display data recorder information
     // TODO - create state to display odometry data
     // TODO - create state to display homescreen
@@ -137,7 +132,7 @@ void updateScreen(){
         printTestingMode();
         pros::lcd::register_btn0_cb(collectTestDataTask);
         // ! for gui documentation: enables gui testing button
-        pros::lcd::register_btn2_cb(guiTest);
+        pros::lcd::register_btn2_cb(initializegui);
     } else if (state == 3){ // ! for gui documentation: This is a test for the gui
         // Switch to gui test screen
         pros::lcd::print(0, "Gui test screen"); // this should not show if llemu shuts down correctly
