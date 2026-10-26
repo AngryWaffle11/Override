@@ -28,8 +28,8 @@ int collectTestData(){
     // Tell gui that we are recording data
     recording = true;
 
-    // Reset recording variables
-    for (int i=0; i<5; i++){
+    // Clear the sensor data array
+    for (int i = 0; i < 6; i++){
         sensorData[i] = 0;
     }
 
