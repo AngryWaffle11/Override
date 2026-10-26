@@ -2,6 +2,10 @@
 #include "munch/vars.hpp"
 #include "munch/gui.hpp"
 #include "munch/controls.hpp"
+#include "munch/computer.hpp"
+#include "munch/odometry.hpp"
+#include "munch/data_recorder.hpp"
+#include "pros/abstract_motor.hpp"
 
 using namespace pros;
 
@@ -16,6 +20,17 @@ void initialize() {
 	// We will temporarily use the integrated gui
     pros::lcd::initialize(); // starts the pros gui
     pros::lcd::register_btn1_cb(onCenterButton);
+
+	// Set lift to hold
+	lift.set_brake_mode(MotorBrake::hold);
+	lift.set_zero_position(0);
+
+	// Calibrate imu
+	imu.reset(true);
+	imu.set_pitch(0);
+
+	// Set encoder zeros
+	initialize_odom();
 
 	Task TASKUPDATESCREEN(taskUpdateScreen);
 }
@@ -35,18 +50,69 @@ void disabled() {
 void competition_initialize() {}
 
 void autonomous() {
+	leftMotors.move(127);
+	rightMotors.move(127);
+	pros::delay(500);
+	rightMotors.move(-60);
+	leftMotors.move(-60);
+	pros::delay(410);
+	
 
+	leftMotors.move(-25);
+	rightMotors.move(25);
+	pros::delay(1150);
+
+	lift.move(100);
+	pros::delay(200);
+
+	pros::delay(400);
+	leftMotors.move(-80);
+	rightMotors.move(-80);
+	pros::delay(400);
+
+	
+	leftMotors.move(-60);
+	rightMotors.move(-60);
+	pros::delay(400);
+
+	lift.move(-115);
+	pros::delay(800);
+
+	pros::delay(200);
+//	claw.toggle();
+	pros::delay(200);
+
+	lift.move(127);
+	pros::delay(200);	
+
+	leftMotors.move(-100);
+	rightMotors.move(-100);
+	pros::delay(400);
+
+	
+	
+	
+	leftMotors.brake();
+	rightMotors.brake();
 }
 
 void opcontrol() {
 	// All operator controls go here
 	while (true) {
+		if (!recording){
+			// Arcade control scheme
+			int dir = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
+			int turn = master.get_analog(ANALOG_RIGHT_X);  // Gets the turn left/right from right joystick
+			
+			updateDrivetrain(turn, dir);
 
-		// Arcade control scheme
-		int dir = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
-		int turn = master.get_analog(ANALOG_RIGHT_X);  // Gets the turn left/right from right joystick
-		
-		updateDrivetrain(turn, dir);
+			updateLift();
+			updateClaw();
+			updateArm();
+
+			// Update robot control functions
+			updateOdometry();
+		}
 		
 		pros::delay(20);                               // Run for 20 ms then update
 	}

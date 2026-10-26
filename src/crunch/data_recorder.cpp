@@ -28,13 +28,18 @@ int collectTestData(){
     // Tell gui that we are recording data
     recording = true;
 
+    // Reset recording variables
+    for (int i=0; i<5; i++){
+        sensorData[i] = 0;
+    }
+
     // Move drive motors
     leftMotors.move(127);
     rightMotors.move(127);
     // Allow motors to overcome static friction
     delay(500);
     // Collect data from each sensor and replace the old value if it is the max
-    for (int i = 0; i < 50; i++){
+    for (int i = 0; i < 40; i++){
         sensorValue = l1.get_torque();
         if (sensorValue > sensorData[0]){
             sensorData[0] = sensorValue;
@@ -66,6 +71,8 @@ int collectTestData(){
         delay(10);
     }
     // Tell gui that we are done recording data
+    leftMotors.brake();
+    rightMotors.brake();
     recording = false;
 
     return 1;

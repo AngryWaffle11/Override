@@ -16,6 +16,8 @@
 #include <cstddef>
 #include "munch/data_recorder.hpp"
 
+#include "munch/vars.hpp"
+
 using namespace pros;
 
 // Global variables
@@ -77,8 +79,23 @@ void onCenterButton(){
     clearScreen();
 }
 
+
+
 void printCompetitionMode(){
     pros::lcd::print(0, "Robot set to competiton mode");
+    
+    pros::lcd::print(2, "H Enc Dist: %f", double(horizontalPod.get_position())/36000 * 6.2832);
+    pros::lcd::print(3, "Avg Motor Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
+    pros::lcd::print(4, "Lift Motor Temp: %f", lift.get_temperature());
+    pros::lcd::print(5, "Claw Motor Temp: %f", claw.get_temperature());
+}
+
+void printController(){
+    master.print(0, 0, "Imu: %f", imu.get_rotation());
+    pros::delay(50);
+    master.print(1, 0, "X: %f", global.x);
+    pros::delay(50);
+    master.print(2, 0, "Y: %f", global.y);
 }
 
 void printTestingMode(){
@@ -128,6 +145,7 @@ void updateScreen(){
     if (state == 0){
         // Switch to competiton screen
         printCompetitionMode();
+        printController();
         // Disables left lcd button
         pros::lcd::register_btn0_cb(NULL);
         // ! for gui documentation: disables right lcd button
@@ -161,7 +179,9 @@ void updateScreen(){
 int taskUpdateScreen(){
     while (true){
         updateScreen();
-        pros::delay(60);
+        pros::delay(50);
+        master.clear();
+        pros::delay(50); // delay so controller prints properly
     }
     return 1;
 }

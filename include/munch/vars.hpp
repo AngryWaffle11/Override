@@ -10,12 +10,51 @@
  */
 
 #include "main.h" // IWYU pragma: keep
+#include "pros/ai_vision.hpp"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
+#include "pros/optical.hpp"
+#include "pros/rotation.hpp"
 
-// define the controller
+// Global definitions
+struct Position {
+    float x;
+    float y;
+    float theta;
+};
+struct Pid_Tuning {
+    float kp;
+    float ki;
+    float kd;
+};
+
+// Define the controller
 inline pros::Controller master(CONTROLLER_MASTER);
 
-// define the drivetrain motors
-inline pros::MotorGroup leftMotors({-10, -9, -8});
-inline pros::MotorGroup rightMotors({20, 19, 18});
+// Define the drivetrain motors
+inline pros::MotorGroup leftMotors({1, 2, 3});
+inline pros::MotorGroup rightMotors({-10, -9, -8});
+// Define imu
+inline pros::Imu imu(13);
+
+// Define subsystem motors
+inline pros::MotorGroup lift({4, -7});
+inline pros::Motor claw(5);
+inline pros::Motor roller(-6);
+
+// Define Odometers
+inline pros::Rotation verticalPod(-11);
+inline pros::Rotation horizontalPod(-12);
+
+// Define v5 sensors
+inline pros::Distance clawProx(15);
+inline pros::Optical toggle(16);
+
+// Define 3 wire sensors
+inline pros::adi::Button liftLimit('a');
+
+// Define variables related to vision sensor
+inline pros::AIVision clawCam(14);
+
+// Define globals used in odometry
+inline Position global = {0, 0, 0};

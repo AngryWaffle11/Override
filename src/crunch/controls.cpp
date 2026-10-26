@@ -10,11 +10,66 @@
  */
 
 #include "munch/vars.hpp"
+#include "pros/misc.h"
 
 using namespace pros;
 
 // Update drivetrain motor voltage according to joystick values
 void updateDrivetrain(int rotation, int lateral){
-    leftMotors.move(lateral + rotation);
-    rightMotors.move(lateral - rotation);
+    leftMotors.move(-lateral - rotation);
+    rightMotors.move(-lateral + rotation);
+}
+
+// This is a test layout for the lift
+bool loweringLift = false;
+void updateLift(){
+    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)){
+        // Lower lift fully with one press
+        if (liftLimit.get_value()==1){
+            lift.brake();
+            loweringLift = false;
+        } else {
+            lift.move(-127);
+            loweringLift = true;
+        }
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){
+        // Raise lift
+        lift.move(127);
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)){
+        // Lower lift if not all the way lowered
+        if (liftLimit.get_value()==1){
+            lift.brake();
+        } else {
+            lift.move(-127);
+        }
+    } else {
+        // Stop lift if nothing is pressed
+        if (!loweringLift){
+            lift.brake();
+        }
+        if (liftLimit.get_value() == 1){
+            lift.brake();
+            loweringLift = false;
+        }
+    }
+}
+
+void updateArm(){
+    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
+        roller.move(-127);
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
+        roller.move(127);
+    } else {
+        roller.brake();
+    }
+}
+
+void updateClaw(){
+    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
+        claw.move(55);
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
+        claw.move(-55);
+    } else {
+        claw.brake();
+    }
 }
