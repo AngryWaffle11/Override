@@ -22,7 +22,7 @@
 using namespace pros;
 
 // Global variables
-int state = 0; // starts at 0, competition mode
+int state = 3; // starts at 0, competition mode
 
 
 bool buttonflag = false; // This is a flag that is set when the button is clicked
@@ -49,7 +49,10 @@ void printgui(){
         odometryData.refresh_text();
         crashIndicator.countTick();
 
-        pros::delay(50);
+        // Update animation
+        crashIndicator.countTick();
+
+        pros::delay(updateDelay);
     }
 }
 

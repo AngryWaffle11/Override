@@ -9,6 +9,8 @@
  * 
  */
 
+#pragma once
+
 #include "main.h" // IWYU pragma: keep
 #include "pros/ai_vision.hpp"
 #include "pros/misc.h"
@@ -58,3 +60,9 @@ inline pros::AIVision clawCam(14);
 
 // Define globals used in odometry
 inline Position global = {0, 0, 0};
+
+// Define colors used for the gui
+inline lv_color_t CHERRY_PINK = lv_color_hex(0xFFB7C5);
+inline lv_color_t IRON = lv_color_hex(0x48494B);
+// Other variables used for the gui
+inline short updateDelay = 50; // this is how many milliseconds until next gui update

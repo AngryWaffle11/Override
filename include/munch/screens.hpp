@@ -19,4 +19,4 @@ inline uibutton terminalButton(mainScreen, "Terminal", LV_ALIGN_TOP_RIGHT, -15, 
 // This button will be used to select autonomous routes
 inline uibutton autonomousButton(mainScreen, "Autonomous", LV_ALIGN_TOP_RIGHT, -15, -135);
 // Set the animation
-inline uianimation crashIndicator(mainScreen, LV_ALIGN_BOTTOM_RIGHT, -15, 15);
+inline uianimation crashIndicator(mainScreen, LV_ALIGN_BOTTOM_RIGHT, -25, 15);

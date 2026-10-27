@@ -1,9 +1,11 @@
 #pragma once
 
+#include "liblvgl/core/lv_obj.h"
 #include "liblvgl/core/lv_obj_pos.h"
 #include "liblvgl/misc/lv_area.h"
 #include "main.h" // IWYU pragma: keep
 #include <cstring> // For strcat
+#include "munch/vars.hpp"
 
 class uibutton {
 private:
@@ -117,11 +119,13 @@ class uianimation {
     private:
     lv_obj_t * icon;
     short ticks = 0; // This counts until the next frame update
-    const short TICKS_PER_FRAME = 15; // This is how many ticks it takes to update the frame
+    const short TICKS_PER_FRAME = 5; // This is how many ticks it takes to update the frame
     const short SIZE = 25;
     short frame = 5; // This is the current frame of the animation
     lv_align_t alignment; // This is the alignment of the icon
     short x, y; // Position coordinates for the icon
+    bool reverseAnimation = false;
+
     void printFrame(short frame){
         // Change the frame based on the current frame count
         if (frame == 1){
@@ -153,18 +157,18 @@ class uianimation {
         // This defines the position
         this->alignment = alignment;
         this->x = x;
-        this->y = y;
+        this->y = -y;
 
         icon = lv_obj_create(parent);
         lv_obj_set_size(icon, SIZE, SIZE);
         lv_obj_align(icon, alignment, x, y);
         // Set icon color to cherry blossom pink: FFB7C5
-        lv_obj_set_style_bg_color(icon, lv_color_hex(0xFFB7C5), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(icon, CHERRY_PINK, LV_PART_MAIN);
+        lv_obj_set_style_border_color(icon, CHERRY_PINK, LV_PART_MAIN);
     }
 
     void countTick(){
         ticks++;
-        bool reverseAnimation = false;
         // scale ticks to speed
         ticks = ticks * SPEED;
         if (ticks >= TICKS_PER_FRAME){
@@ -174,11 +178,12 @@ class uianimation {
             } else {
                 frame++;
             }
+            
             // Rewind frames if at the end of animation
-            if (frame < 8){
+            if (frame > 8){
                 reverseAnimation = true;
             }
-            if (frame > 2){
+            if (frame < 2){
                 reverseAnimation = false;
             }
         }
