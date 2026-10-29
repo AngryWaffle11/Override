@@ -71,6 +71,7 @@ void updateOdometry(){
     // Translate to global cordinates
     global.x += local.x*cos(deltaTheta) - local.y*sin(deltaTheta);
     global.y += local.y*cos(deltaTheta) + local.x*sin(deltaTheta);
+    global.theta = heading; // use this for consistent heading
 
     // Delay to let robot refresh
     pros::delay(20);
