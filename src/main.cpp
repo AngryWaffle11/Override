@@ -17,10 +17,6 @@ using namespace pros;
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-	// We will temporarily use the integrated gui
-    pros::lcd::initialize(); // starts the pros gui
-    pros::lcd::register_btn1_cb(onCenterButton);
-
 	// Set lift to hold
 	lift.set_brake_mode(MotorBrake::hold);
 	lift.set_zero_position(0);

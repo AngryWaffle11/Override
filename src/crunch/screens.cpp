@@ -15,3 +15,24 @@ void formatMainScreen(){
     // Set border color to iron: 48494B
     lv_obj_set_style_border_color(buttonBackdrop, IRON, LV_PART_MAIN);
 }
+
+void printMainScreen(){
+    // Load main screen
+    lv_screen_load(mainScreen);
+
+    // Add all text to the queue
+    performanceData.bufferLine("Odometry Data: ");
+    performanceData.bufferLine("X: %d", global.x);
+    performanceData.bufferLine("Y: %d", global.y);
+    performanceData.bufferLine(" ");
+    performanceData.bufferLine("Heading: %d", -imu.get_rotation());
+    performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
+    performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());
+    performanceData.bufferLine("Claw Temp: %f", claw.get_temperature());
+
+    // display all queued text
+    performanceData.refresh_text();
+    crashIndicator.countTick();
+
+    pros::delay(updateDelay);
+}

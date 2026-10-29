@@ -22,72 +22,14 @@
 using namespace pros;
 
 // Global variables
-int state = 3; // starts at 0, competition mode
+int state = 0; // starts at 0, competition mode
 
-
-bool buttonflag = false; // This is a flag that is set when the button is clicked
-short buttonCount = 0; // This is for testing
-
-void buttonClicked(lv_event_t * e){
-//    lv_obj_t * btn = lv_event_get_target(e); // Access the button using pointer syntax
-    buttonflag = true;
-    buttonCount++;
-}
-
-void printgui(){
+// This formats all of the screens once at the start of the code
+void load_ui(){
     formatMainScreen();
-    lv_screen_load(mainScreen);
-    while (true){
-        menuButton.addAction(buttonClicked);
-        // Add a line of text to the queue
-        odometryData.bufferLine("Odometry Data: ");
-        if (buttonflag){
-            odometryData.bufferLine("Button clicked!");
-            odometryData.bufferLine("Button clicked %d times", buttonCount);
-        }
-        // display all queued text
-        odometryData.refresh_text();
-        crashIndicator.countTick();
-
-        // Update animation
-        crashIndicator.countTick();
-
-        pros::delay(updateDelay);
-    }
 }
 
-// Iterates over every row and fills it with whitespace
-// ! Do not use lcd::clear(). Use this instead
-void clearScreen(){
-    for (int row = 0; row < 8; row++){
-        pros::lcd::print(row, " ");
-    }
-}
-
-// This switches the state of the robot into testing mode
-void onCenterButton(){
-    // Swaps the state to and from competition mode and testing
-    if (state == 0){
-        state = 1; // testing mode
-        printf("Switching to testing mode \n");
-    } else{
-        state = 0; // competition mode
-        printf("Switching to competition mode \n");
-    }
-    clearScreen();
-}
-
-
-
-void printCompetitionMode(){
-    pros::lcd::print(0, "Robot set to competiton mode");
-    
-    pros::lcd::print(2, "H Enc Dist: %f", double(horizontalPod.get_position())/36000 * 6.2832);
-    pros::lcd::print(3, "Avg Motor Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
-    pros::lcd::print(4, "Lift Motor Temp: %f", lift.get_temperature());
-    pros::lcd::print(5, "Claw Motor Temp: %f", claw.get_temperature());
-}
-
+// Print odometry data to the controller for ease of access
 void printController(){
     master.print(0, 0, "Imu: %f", imu.get_rotation());
     pros::delay(50);
@@ -96,6 +38,7 @@ void printController(){
     master.print(2, 0, "Y: %f", global.y);
 }
 
+/*
 void printTestingMode(){
     pros::lcd::set_text(0, "Robot set to testing mode");
 
@@ -120,61 +63,37 @@ void printTestingMode(){
 void collectTestDataTask(){
     // This is a task that runs the collectTestData function
     Task COLLECTTESTDATA(collectTestData);
-}
-
-// This sets loads every screen
-void initializegui(){
-    // Executes the gui test
-    state = 3;
-    // Ends the llemu which cannot run wile lvgl is running
-    pros::lcd::shutdown();
-
-    // Initialize the gui
-    printf("Main screen loaded \n");
-}
+} */
 
 // This handles the gui state
 int count = 0;
 void updateScreen(){
     // TODO - create state to display data recorder information
     // TODO - create state to display odometry data
-    // TODO - create state to display homescreen
+
 
     if (state == 0){
-        // Switch to competiton screen
-        printCompetitionMode();
-        printController();
-        // Disables left lcd button
-        pros::lcd::register_btn0_cb(NULL);
-        // ! for gui documentation: disables right lcd button
-        pros::lcd::register_btn2_cb(NULL);
+        // Display homescreen information
+        printMainScreen();
+        /*
+        - Odometry data
+        - Motor temperatures
+        */
     } else if (state == 1){
-        // Switch to testing screen
-        printTestingMode();
-        pros::lcd::register_btn0_cb(collectTestDataTask);
-        // ! for gui documentation: enables gui testing button
-        pros::lcd::register_btn2_cb(initializegui);
-    } else if (state == 3){ // ! for gui documentation: This is a test for the gui
-        // Switch to gui test screen
-        pros::lcd::print(0, "Gui test screen"); // this should not show if llemu shuts down correctly
-        printgui();
+        
+    } else if (state == 3){
+       
     }
 
-    // Look in the terminal to see when brain crashes occour
+    // Look in the pros terminal to see when brain crashes occour
     printf("Brain running \n");
-    // Animation indicates whether the brain has crashed or not without terminal
-    count++;
-    if (count >10){
-        count = 0;
-    } else if (count >5){
-        lcd::print(7, "/");
-    } else{
-        lcd::print(7, "\\");
-    }
 }
 
 // Continueously runs update screen for a task
 int taskUpdateScreen(){
+    // Format all screens
+    load_ui();
+
     while (true){
         updateScreen();
         pros::delay(50);

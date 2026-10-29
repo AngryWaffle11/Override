@@ -7,8 +7,9 @@
 // Main screen:
 inline lv_obj_t * mainScreen = lv_obj_create(NULL);
 void formatMainScreen();
+void printMainScreen();
 // Create a text container to display odometry data
-inline uitext odometryData(mainScreen, 5, -5, 340, 230);
+inline uitext performanceData(mainScreen, 5, -5, 340, 230);
 // Create a backdrop to go behind the buttons
 inline lv_obj_t * buttonBackdrop = lv_obj_create(mainScreen);
 // This button will be used to select a different screen
