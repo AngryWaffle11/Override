@@ -2,7 +2,6 @@
 #include "munch/vars.hpp"
 #include "munch/gui.hpp"
 #include "munch/controls.hpp"
-#include "munch/computer.hpp"
 #include "munch/odometry.hpp"
 #include "munch/data_recorder.hpp"
 #include "pros/abstract_motor.hpp"

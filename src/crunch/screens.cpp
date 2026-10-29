@@ -33,6 +33,4 @@ void printMainScreen(){
     // display all queued text
     performanceData.refresh_text();
     crashIndicator.countTick();
-
-    pros::delay(updateDelay);
 }

@@ -10,11 +10,7 @@
  */
 
 #include "liblvgl/llemu.h" // IWYU pragma: keep
-#include "liblvgl/llemu.hpp"
 #include "main.h" // IWYU pragma: keep
-#include <cstddef>
-#include "munch/data_recorder.hpp"
-#include "munch/ui.hpp"
 #include "munch/screens.hpp"
 
 #include "munch/vars.hpp"
@@ -68,10 +64,11 @@ void collectTestDataTask(){
 // This handles the gui state
 int count = 0;
 void updateScreen(){
-    // TODO - create state to display data recorder information
-    // TODO - create state to display odometry data
+    // TODO - create a screen to display data recorder information
+    // TODO - create a screen and logic for the terminal
+    // TODO - create a screen for auton selector
 
-
+    // state is changed by buttons on the screen
     if (state == 0){
         // Display homescreen information
         printMainScreen();
@@ -81,7 +78,7 @@ void updateScreen(){
         */
     } else if (state == 1){
         
-    } else if (state == 3){
+    } else if (state == 2){
        
     }
 
@@ -89,14 +86,14 @@ void updateScreen(){
     printf("Brain running \n");
 }
 
-// Continueously runs update screen for a task
+// Continueously runs update screen as a task
 int taskUpdateScreen(){
     // Format all screens
     load_ui();
 
     while (true){
         updateScreen();
-        pros::delay(50);
+        pros::delay(updateDelay);
         master.clear();
         pros::delay(50); // delay so controller prints properly
     }
