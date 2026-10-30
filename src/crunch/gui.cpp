@@ -17,9 +17,6 @@
 
 using namespace pros;
 
-// Global variables
-int state = 0; // starts at 0, competition mode
-
 // This formats all of the screens once at the start of the code
 void load_ui(){
     formatMainScreen();
@@ -69,15 +66,19 @@ void updateScreen(){
     // TODO - create a screen for auton selector
 
     // state is changed by buttons on the screen
-    if (state == 0){
+    if (state == MAIN_SCREEN){
         // Display homescreen information
         printMainScreen();
         /*
         - Odometry data
         - Motor temperatures
         */
-    } else if (state == 1){
-        
+    } else if (state == TERMINAL){
+        printTerminal();
+        /*
+        - send and forget message system
+        - scroll features
+        */
     } else if (state == 2){
        
     }

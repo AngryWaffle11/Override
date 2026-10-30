@@ -2,6 +2,7 @@
 
 #include "liblvgl/core/lv_obj.h"
 #include "liblvgl/core/lv_obj_pos.h"
+#include "liblvgl/core/lv_obj_tree.h"
 #include "liblvgl/misc/lv_area.h"
 #include "main.h" // IWYU pragma: keep
 #include <cstring> // For strcat
@@ -40,6 +41,25 @@ public:
         // Set text color to iron: 48494B
         lv_obj_set_style_text_color(label, lv_color_hex(0x48494B), LV_PART_MAIN);
     };
+
+    // Constructor for a button
+    uibutton(const char * text, lv_align_t alignment, int x, int y){
+        // Create a new label object
+        lv_obj_set_size(button, 100, 50); //set the button size
+        // Set the default color of the button to cherry blossom pink: FFB7C5
+        lv_obj_set_style_bg_color(button, lv_color_hex(0xFFB7C5), LV_PART_MAIN);
+        lv_obj_align(button, alignment, x, -y); // align the button on the screen
+        label = lv_label_create(button); // Put a label on the button
+        lv_label_set_text(label, text); // Set the text of the label
+        // Align the label to the center of the button
+        lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
+        // Set text color to iron: 48494B
+        lv_obj_set_style_text_color(label, lv_color_hex(0x48494B), LV_PART_MAIN);
+    };
+
+    void setParent(lv_obj_t * parent){
+        lv_obj_set_parent(button, parent);
+    }
 
     // This adds a listener to the button. The function needs to have lv_event_t * e as the only parameter.
     void addAction(std::function<void(lv_event_t * e)> cb){
@@ -153,18 +173,21 @@ class uianimation {
     // This is a variable that can slow or speed up the animation
     const short SPEED = 1;
     // Constructor for an animation
-    uianimation(lv_obj_t * parent, lv_align_t alignment, short x, short y){
+    uianimation(lv_align_t alignment, short x, short y){
         // This defines the position
         this->alignment = alignment;
         this->x = x;
         this->y = -y;
 
-        icon = lv_obj_create(parent);
         lv_obj_set_size(icon, SIZE, SIZE);
         lv_obj_align(icon, alignment, x, y);
         // Set icon color to cherry blossom pink: FFB7C5
         lv_obj_set_style_bg_color(icon, CHERRY_PINK, LV_PART_MAIN);
         lv_obj_set_style_border_color(icon, CHERRY_PINK, LV_PART_MAIN);
+    }
+
+    void setParent(lv_obj_t * parent){
+        lv_obj_set_parent(icon, parent);
     }
 
     void countTick(){

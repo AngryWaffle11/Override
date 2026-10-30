@@ -10,7 +10,7 @@ short sgn(auto value){
 }
 
 // Clamps the value to a max value
-auto clamp(auto value, auto max){
+float clamp(auto value, auto max){
     short sign = sgn(value);
     if (fabs(value) > max){
         // Clamps to the negative value if value is negative
@@ -33,31 +33,49 @@ void updateHeading(float setPoint){
     float prevHeading=0, error, prevError, derivative, integral;
     const float INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
     const int INTEGRAL_RANGE = 10; // this is the range that integral kicks in +-20 degrees
+    const bool END_CONDITION = true; // This allows the function to end via end condition
+    const int EXIT_RANGE = 4; // This is the range of error +- that the control loop will end
 
-    // Collect sensor values
-    float heading = -imu.get_rotation();
+    while (true){
+        // Collect sensor values
+        float heading = -imu.get_rotation();
 
-    // Base calculations
-    error = setPoint - heading;
-    derivative = prevError-error;
-    if (fabs(error) < INTEGRAL_RANGE){
-        integral += error;
+        // Base calculations
+        error = setPoint - heading;
+        derivative = prevError-error;
+        if (fabs(error) < INTEGRAL_RANGE){
+            integral += error;
+        }
+
+        // Clamp to prevent an extremely large integral wind up.
+        integral = clamp(integral, INTEGRAL_CAP);
+        
+        // Scale everything to the output
+        float output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
+
+        // Set the motors to react to the output
+        leftMotors.move(output);
+        rightMotors.move(-output);
+
+        // Delay to give time to refresh
+        pros::delay(20);
+        prevHeading = imu.get_heading();
+        prevError = error;
+
+        // Check end condition
+        if (END_CONDITION){
+            if (fabs(error) < EXIT_RANGE){
+                pros::delay(200);
+                if (fabs(error) < EXIT_RANGE){
+                    // Stop motors and end the loop
+                    leftMotors.brake();
+                    rightMotors.brake();
+                    break;
+                }
+            }
+        }
+        pros::delay(20);
     }
-
-    // Clamp to prevent an extremely large integral wind up.
-    integral = clamp(integral, INTEGRAL_CAP);
-    
-    // Scale everything to the output
-    float output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
-
-    // Set the motors to react to the output
-    leftMotors.move(output);
-    rightMotors.move(-output);
-
-    // Delay to give time to refresh
-    pros::delay(20);
-    prevHeading = imu.get_heading();
-    prevError = error;
 }
 
 // Calculate turning curve using pure pursuit
@@ -86,12 +104,20 @@ float calculateCurve(float setx, float sety){
 }
 
 // Tune pid for pure pursuit
-Pid_Tuning linearPid = {1.0, 0.0, 0.0};
-
+Pid_Tuning linearPid = {1.0, 0.0, 0.0, 127.0};
+// Standard drive to a with linear pid using a linear equation
 void moveToPoint(float setx, float sety){
     float integral = 0;
     const float INTEGRAL_RANGE = 5;
     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
+    const int EXIT_RANGE = 3;
+    const bool EXIT_CONDITION = false; // ! set to false so pid can be tuned
+    const short REFRESH_DELAY = 20; // refreshes every 20ms
+
+    // Scales slew to refresh delay
+    float slew = linearPid.slew * (REFRESH_DELAY/1000.0); // slew is in v/sec
+    float slewed = 0; // holds the max voltage as per acceleration
+
     while (true){
         // Find linear distance to point
         float distance = sqrt((setx-global.x)*(setx-global.x) + (sety-global.y)*(sety-global.y));
@@ -110,14 +136,30 @@ void moveToPoint(float setx, float sety){
         integral = clamp(integral, INTEGRAL_CAP);
         // Perform main linear calculation for output
         float linearOutput = linearPid.kp * error + linearPid.ki * integral + linearPid.kd * derivative;
+        slewed += slew;
         // Clamp linear output to the max motor voltage of 127
+        linearOutput = clamp(linearOutput, slewed);
         linearOutput = clamp(linearOutput, 127);
 
         // Get angular output
-        float angularOutput = 127((2 - trackWidth * calculateCurve(setx, sety))/2);
+        float angularOutput = 127 - (127 * ((2 - trackWidth * calculateCurve(setx, sety))/2));
 
         // Initiate motor movement
-        leftMotors.move(linearOutput);
-        rightMotors.move(linearOutput);
+        leftMotors.move(linearOutput - angularOutput);
+        rightMotors.move(linearOutput + angularOutput);
+
+        // Check proximity to the point for end condition
+        if (EXIT_CONDITION){
+            if (fabs(error) < EXIT_RANGE){
+                pros::delay(200);
+                if (fabs(error) < EXIT_RANGE){
+                    // Stop when close to the error
+                    leftMotors.brake();
+                    rightMotors.brake();
+                    break;
+                }
+            }
+        }
+        pros::delay(REFRESH_DELAY);
     }
 }

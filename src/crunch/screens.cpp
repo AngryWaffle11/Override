@@ -1,8 +1,24 @@
+#include "liblvgl/core/lv_obj.h"
+#include "liblvgl/core/lv_obj_style_gen.h"
 #include "main.h" // IWYU pragma: keep
 #include "munch/screens.hpp"
 #include "munch/vars.hpp"
 
+void enterTerminal(lv_event_t * e){
+    state = TERMINAL;
+}
 void formatMainScreen(){
+    // Make screen
+    // Create a backdrop to go behind the buttons
+    lv_obj_t * buttonBackdrop = lv_obj_create(mainScreen);
+    // This button will be used to open a menu screen
+    // It is alligned to the same position as it's backdrop
+    uibutton menuButton(mainScreen, "Menu", LV_ALIGN_TOP_RIGHT, -15, -15);
+    // This button will be used to switch to the terminal screen
+    uibutton terminalButton(mainScreen, "Terminal", LV_ALIGN_TOP_RIGHT, -15, -75);
+    // This button will be used to select autonomous routes
+    uibutton autonomousButton(mainScreen, "Autonomous", LV_ALIGN_TOP_RIGHT, -15, -135);
+
     // Set main screen background color to cherry blossom pink: ffb7c5
     lv_obj_set_style_bg_color(mainScreen, CHERRY_PINK, LV_PART_MAIN);
     // Set button backdrop background color to iron: 48494B
@@ -14,9 +30,14 @@ void formatMainScreen(){
     lv_obj_set_style_radius(buttonBackdrop, 10, LV_PART_MAIN); // round corners
     // Set border color to iron: 48494B
     lv_obj_set_style_border_color(buttonBackdrop, IRON, LV_PART_MAIN);
-}
 
+    // Set button actions
+    terminalButton.addAction(enterTerminal);
+}
 void printMainScreen(){
+    // Get global objects
+    crashIndicator.setParent(mainScreen);
+    menuButton.setParent(mainScreen);
     // Load main screen
     lv_screen_load(mainScreen);
 
@@ -33,4 +54,15 @@ void printMainScreen(){
     // display all queued text
     performanceData.refresh_text();
     crashIndicator.countTick();
+}
+
+void formatTerminal(){
+    // Set background color to cherry pink
+    lv_obj_set_style_bg_color(terminal, CHERRY_PINK, LV_PART_MAIN);
+}
+void printTerminal(){
+    // Load terminal
+    lv_screen_load(terminal);
+
+
 }
