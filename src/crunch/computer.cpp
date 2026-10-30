@@ -104,14 +104,14 @@ float calculateCurve(float setx, float sety){
 }
 
 // Tune pid for pure pursuit
-Pid_Tuning linearPid = {1.0, 0.0, 0.0, 127.0};
+Pid_Tuning linearPid = {7.5, 0.0, 15.0, 127.0};
 // Standard drive to a with linear pid using a linear equation
 void moveToPoint(float setx, float sety){
-    float integral = 0;
+    float prevError, integral = 0, sign = 1;
     const float INTEGRAL_RANGE = 5;
     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
     const int EXIT_RANGE = 3;
-    const bool EXIT_CONDITION = false; // ! set to false so pid can be tuned
+    const bool EXIT_CONDITION = true; // this allows the loop to end when at the point
     const short REFRESH_DELAY = 20; // refreshes every 20ms
 
     // Scales slew to refresh delay
@@ -124,10 +124,10 @@ void moveToPoint(float setx, float sety){
 
         // Find error: setpoint is for distance to be 0 so is equal to distance - 0
         float error = distance;
-        // Get previous error
-        float prevError = error;
         // Find derivative
         float derivative = error - prevError;
+        // Get previous error
+        prevError = error;
         // Find integral
         if (fabs(error) < INTEGRAL_RANGE){
             integral += error;
@@ -138,15 +138,16 @@ void moveToPoint(float setx, float sety){
         float linearOutput = linearPid.kp * error + linearPid.ki * integral + linearPid.kd * derivative;
         slewed += slew;
         // Clamp linear output to the max motor voltage of 127
-        linearOutput = clamp(linearOutput, slewed);
+    //    linearOutput = clamp(linearOutput, slewed);
         linearOutput = clamp(linearOutput, 127);
 
         // Get angular output
         float angularOutput = 127 - (127 * ((2 - trackWidth * calculateCurve(setx, sety))/2));
+    //    angularOutput = clamp(angularOutput, 127);
 
         // Initiate motor movement
-        leftMotors.move(linearOutput - angularOutput);
-        rightMotors.move(linearOutput + angularOutput);
+        leftMotors.move(linearOutput + angularOutput);
+        rightMotors.move(linearOutput - angularOutput);
 
         // Check proximity to the point for end condition
         if (EXIT_CONDITION){

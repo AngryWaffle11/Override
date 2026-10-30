@@ -17,18 +17,10 @@
 
 using namespace pros;
 
+/*
 // This formats all of the screens once at the start of the code
 void load_ui(){
     formatMainScreen();
-}
-
-// Print odometry data to the controller for ease of access
-void printController(){
-    master.print(0, 0, "Imu: %f", imu.get_rotation());
-    pros::delay(50);
-    master.print(1, 0, "X: %f", global.x);
-    pros::delay(50);
-    master.print(2, 0, "Y: %f", global.y);
 }
 
 /*
@@ -56,7 +48,7 @@ void printTestingMode(){
 void collectTestDataTask(){
     // This is a task that runs the collectTestData function
     Task COLLECTTESTDATA(collectTestData);
-} */
+}
 
 // This handles the gui state
 int count = 0;
@@ -72,13 +64,13 @@ void updateScreen(){
         /*
         - Odometry data
         - Motor temperatures
-        */
+        */ /*
     } else if (state == TERMINAL){
         printTerminal();
         /*
         - send and forget message system
         - scroll features
-        */
+        */ /*
     } else if (state == 2){
        
     }
@@ -86,14 +78,25 @@ void updateScreen(){
     // Look in the pros terminal to see when brain crashes occour
     printf("Brain running \n");
 }
+    */
+
+// Print odometry data to the controller for ease of access
+void printController(){
+    master.print(0, 0, "Imu: %f", imu.get_rotation());
+    pros::delay(50);
+    master.print(1, 0, "X: %f", global.x);
+    pros::delay(50);
+    master.print(2, 0, "Y: %f", global.y);
+}
 
 // Continueously runs update screen as a task
 int taskUpdateScreen(){
     // Format all screens
-    load_ui();
+//    load_ui();
 
     while (true){
-        updateScreen();
+//        updateScreen();
+        printController();
         pros::delay(updateDelay);
         master.clear();
         pros::delay(50); // delay so controller prints properly

@@ -4,6 +4,7 @@
 #include "munch/screens.hpp"
 #include "munch/vars.hpp"
 
+/*
 void enterTerminal(lv_event_t * e){
     state = TERMINAL;
 }
@@ -65,4 +66,4 @@ void printTerminal(){
     lv_screen_load(terminal);
 
 
-}
+} */

@@ -15,13 +15,6 @@
 const float WHEELCIRCUMFERENCE = 6.2832;
 const float HORIZONTALENCODERDISTANCE = 1; // set h encoder distance from pivot point to 1 inch
 
-// initialize odom sensors
-void initialize_odom(){
-    verticalPod.set_position(0);
-    horizontalPod.set_position(0);
-    imu.set_rotation(0);
-}
-
 // Odometry is updated in main using this function
 void updateOdometry(){
     // Define local variables used for odom
@@ -75,4 +68,20 @@ void updateOdometry(){
 
     // Delay to let robot refresh
     pros::delay(20);
+}
+
+int runOdom(){
+    while (true){
+        updateOdometry();
+    }
+    return 1;
+}
+
+// initialize odom sensors
+void initialize_odom(){
+    verticalPod.set_position(0);
+    horizontalPod.set_position(0);
+    imu.set_rotation(0);
+
+    pros::Task RUNODOM(runOdom);
 }

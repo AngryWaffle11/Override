@@ -16,8 +16,8 @@ using namespace pros;
 
 // Update drivetrain motor voltage according to joystick values
 void updateDrivetrain(int rotation, int lateral){
-    leftMotors.move(-lateral - rotation);
-    rightMotors.move(-lateral + rotation);
+    leftMotors.move(lateral + rotation);
+    rightMotors.move(lateral - rotation);
 }
 
 // This is a test layout for the lift

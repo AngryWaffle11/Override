@@ -4,6 +4,7 @@
 #include "main.h" // IWYU pragma: keep
 #include "munch/ui.hpp"
 
+/*
 // Globals
 inline int state = 0;
 // Set the animation
@@ -33,3 +34,5 @@ void formatTerminal();
 void printTerminal();
 // Create a text container to go behind the buttons
 inline uitext printWindow(terminal, 5, -5, 340, 230);
+
+*/

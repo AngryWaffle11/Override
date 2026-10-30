@@ -1,8 +1,10 @@
 #include "main.h"
+#include "liblvgl/llemu.hpp"
 #include "munch/vars.hpp"
 #include "munch/gui.hpp"
 #include "munch/controls.hpp"
 #include "munch/odometry.hpp"
+#include "munch/computer.hpp"
 #include "munch/data_recorder.hpp"
 #include "pros/abstract_motor.hpp"
 
@@ -16,6 +18,9 @@ using namespace pros;
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
+	pros::lcd::initialize();
+	pros::lcd::print(0, "hello");
+
 	// Set lift to hold
 	lift.set_brake_mode(MotorBrake::hold);
 	lift.set_zero_position(0);
@@ -45,6 +50,11 @@ void disabled() {
 void competition_initialize() {}
 
 void autonomous() {
+
+	moveToPoint(25, 0);
+	moveToPoint(50, 10);
+	pros::delay(99999999);
+
 	leftMotors.move(127);
 	rightMotors.move(127);
 	pros::delay(500);
@@ -92,6 +102,8 @@ void autonomous() {
 }
 
 void opcontrol() {
+
+
 	// All operator controls go here
 	while (true) {
 		if (!recording){

@@ -35,13 +35,13 @@ struct Pid_Tuning {
 inline pros::Controller master(CONTROLLER_MASTER);
 
 // Define the drivetrain motors
-inline pros::MotorGroup leftMotors({1, 2, 3});
-inline pros::MotorGroup rightMotors({-10, -9, -8});
+inline pros::MotorGroup leftMotors({-1, -2, -3});
+inline pros::MotorGroup rightMotors({10, 9, 8});
 // Define imu
 inline pros::Imu imu(13);
 // Define variables related to the drivetrain specs
 // TODO - change this to a real value later
-inline float trackWidth = 10;
+inline float trackWidth = 12;
 
 // Define subsystem motors
 inline pros::MotorGroup lift({4, -7});
