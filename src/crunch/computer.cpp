@@ -5,16 +5,16 @@ short sgn(auto value){
     if (value == 0){
         return 1;
     } else {
-        return -value/fabs(value);
+        return value/fabs(value);
     }
 }
 
 // Clamps the value to a max value
-float clamp(auto value, auto max){
+float clamp(auto value, auto max_value){
     short sign = sgn(value);
-    if (fabs(value) > max){
+    if (fabs(value) > max_value){
         // Clamps to the negative value if value is negative
-        return max * sign;
+        return max_value * sign;
     } else {
         // Return the value if it is not needed to be clamped
         return value;
@@ -25,9 +25,12 @@ float clamp(auto value, auto max){
 
 //TODO: Make claw auto lift
 
-// Heading PID
+// Angular pid tuning
 Pid_Tuning headingPid{1.6, 1.0, 0.68};
+// Tune pid for linear distances pursuit
+Pid_Tuning linearPid = {7.5, 0.0, 15.0, 127.0};
 
+// Heading PID
 void updateHeading(float setPoint){
     // Declare local variables
     float prevHeading=0, error, prevError, derivative, integral;
@@ -78,8 +81,53 @@ void updateHeading(float setPoint){
     }
 }
 
+// Linear pid to drive in a direct line
+void driveFor(float setpoint, int maxSpeed){
+    // Declare local variables
+    float prevHeading=0, error, prevError, derivative, integral;
+    const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
+    const int INTEGRAL_RANGE = 10; // this is the range that integral kicks in +-20 degrees
+    const bool END_CONDITION = true; // This allows the function to end via end condition
+    const int EXIT_RANGE = 4; // This is the range of error +- that the control loop will end
+
+    float origin = verticalPod.get_position()/36000.0 * 6.2832;
+
+    while (true){
+        // Get sensor values
+        float verticalDist = verticalPod.get_position()/36000.0 * 6.2832;
+        float distance = verticalDist - origin;
+
+        // Get error
+        error = setpoint - distance;
+        // Get derivative
+        derivative = prevError - error;
+        // Get integral
+        integral += error;
+
+        // Perform main calculation
+        float output = linearPid.kp*error + linearPid.ki*integral + linearPid.kd*derivative;
+        clamp(output, maxSpeed);
+
+        // Set the motor voltage
+        leftMotors.move(output);
+        rightMotors.move(output);
+
+        // This is the end condition
+        if (fabs(error) < EXIT_RANGE){
+            pros::delay(200);
+            if (fabs(error) < EXIT_RANGE){
+                leftMotors.brake();
+                rightMotors.brake();
+                break;
+            }
+        }
+
+        pros::delay(20);
+    }
+}
+
 // Calculate turning curve using pure pursuit
-float calculateCurve(float setx, float sety){
+float calculateCurve1(float setx, float sety){
     static const int LOOK_AHEAD_DISTANCE = 10; // look ahead distance is 10 inches
 
     // Get path slope and angle
@@ -103,11 +151,29 @@ float calculateCurve(float setx, float sety){
     return k;
 }
 
-// Tune pid for pure pursuit
-Pid_Tuning linearPid = {7.5, 0.0, 15.0, 127.0};
+float calculateCurve(float setx, float sety) {
+    // 1. Translate point relative to the robot's position
+    float dx = setx - global.x;
+    float dy = sety - global.y;
+
+    // 2. Rotate into the robot's local coordinate frame
+    float localX =  dx * cos(-global.theta) - dy * sin(-global.theta);
+    float localY =  dx * sin(-global.theta) + dy * cos(-global.theta);
+
+    // 3. Distance to the target point acts as our dynamic lookahead distance
+    float distance = sqrt(dx * dx + dy * dy);
+    if (distance <= 0.001f) return 0.0f;
+
+    // 4. Calculate curvature using the actual distance to the target
+    float lSquared = distance * distance;
+    float curvature = (2.0f * localY) / lSquared;
+
+    return curvature;
+}
+
 // Standard drive to a with linear pid using a linear equation
 void moveToPoint(float setx, float sety){
-    float prevError, integral = 0, sign = 1;
+    float prevError=0, integral = 0, sign = 1;
     const float INTEGRAL_RANGE = 5;
     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
     const int EXIT_RANGE = 3;
@@ -138,21 +204,24 @@ void moveToPoint(float setx, float sety){
         float linearOutput = linearPid.kp * error + linearPid.ki * integral + linearPid.kd * derivative;
         slewed += slew;
         // Clamp linear output to the max motor voltage of 127
-    //    linearOutput = clamp(linearOutput, slewed);
+        linearOutput = clamp(linearOutput, slewed);
         linearOutput = clamp(linearOutput, 127);
 
         // Get angular output
-        float angularOutput = 127 - (127 * ((2 - trackWidth * calculateCurve(setx, sety))/2));
-    //    angularOutput = clamp(angularOutput, 127);
+        float k = calculateCurve(setx, sety);
+        float angularOutput = 127 - (127 * ((2 - trackWidth * k)/2));
+        if (k == 0) angularOutput = 0;
+
+        angularOutput = clamp(angularOutput, 127);
 
         // Initiate motor movement
-        leftMotors.move(linearOutput + angularOutput);
-        rightMotors.move(linearOutput - angularOutput);
+        leftMotors.move(linearOutput - angularOutput);
+        rightMotors.move(linearOutput + angularOutput);
 
         // Check proximity to the point for end condition
         if (EXIT_CONDITION){
             if (fabs(error) < EXIT_RANGE){
-                pros::delay(200);
+                pros::delay(0);
                 if (fabs(error) < EXIT_RANGE){
                     // Stop when close to the error
                     leftMotors.brake();

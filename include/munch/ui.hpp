@@ -173,12 +173,13 @@ class uianimation {
     // This is a variable that can slow or speed up the animation
     const short SPEED = 1;
     // Constructor for an animation
-    uianimation(lv_align_t alignment, short x, short y){
+    uianimation(lv_obj_t * parent, lv_align_t alignment, short x, short y){
         // This defines the position
         this->alignment = alignment;
         this->x = x;
         this->y = -y;
 
+        icon = lv_obj_create(parent);
         lv_obj_set_size(icon, SIZE, SIZE);
         lv_obj_align(icon, alignment, x, y);
         // Set icon color to cherry blossom pink: FFB7C5

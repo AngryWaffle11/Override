@@ -1,5 +1,4 @@
 #include "main.h"
-#include "liblvgl/llemu.hpp"
 #include "munch/vars.hpp"
 #include "munch/gui.hpp"
 #include "munch/controls.hpp"
@@ -18,8 +17,8 @@ using namespace pros;
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-	pros::lcd::initialize();
-	pros::lcd::print(0, "hello");
+	Task TASKUPDATEBRAIN(taskUpdateBrain);
+	Task TASKUPDATECONTROLLER(taskUpdateController);
 
 	// Set lift to hold
 	lift.set_brake_mode(MotorBrake::hold);
@@ -29,10 +28,12 @@ void initialize() {
 	imu.reset(true);
 	imu.set_pitch(0);
 
+	// Set drivetrain to hold
+	leftMotors.set_brake_mode(MotorBrake::hold);
+	rightMotors.set_brake_mode(MotorBrake::hold);
+
 	// Set encoder zeros
 	initialize_odom();
-
-	Task TASKUPDATESCREEN(taskUpdateScreen);
 }
 
 void disabled() {

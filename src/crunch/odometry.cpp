@@ -41,7 +41,7 @@ void updateOdometry(){
 
     // Use linear method if deltaTheta is 0
     if (fabs(deltaTheta) < 0.0001){
-        // Get sideways movement
+        // Get sideways movement: distance - arc caused by rotation
         local.y = deltash - (HORIZONTALENCODERDISTANCE * deltaTheta);
         // Get forwards movement
         local.x = deltasv;
@@ -55,15 +55,15 @@ void updateOdometry(){
         local.y = radius - radius*cos(deltaTheta);
 
         // Recollect new radius
-        radius = deltash/deltaTheta;
+        radius = (deltash - (HORIZONTALENCODERDISTANCE * deltaTheta)) / deltaTheta;
         // Get from strafing movement
         local.x -= radius - radius*cos(deltaTheta);
         local.y += radius*sin(deltaTheta);
     }
 
     // Translate to global cordinates
-    global.x += local.x*cos(deltaTheta) - local.y*sin(deltaTheta);
-    global.y += local.y*cos(deltaTheta) + local.x*sin(deltaTheta);
+    global.x += local.x*cos(heading) - local.y*sin(heading);
+    global.y += local.y*cos(heading) + local.x*sin(heading);
     global.theta = heading; // use this for consistent heading
 
     // Delay to let robot refresh
