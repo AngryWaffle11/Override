@@ -54,22 +54,22 @@ void updateLift(){
     }
 }
 
-void updateArm(){
+void updateClaw(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
-        roller.move(-127);
+        claw.move(127);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
-        roller.move(127);
+        claw.move(-127);
     } else {
-        roller.brake();
+        claw.brake();
     }
 }
 
-void updateClaw(){
+void updateRoller(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
-        claw.move(55);
+        roller.move(55);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
-        claw.move(-55);
+        roller.move(-55);
     } else {
-        claw.brake();
+        roller.brake();
     }
 }

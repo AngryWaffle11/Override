@@ -4,8 +4,10 @@
 #include "munch/controls.hpp"
 #include "munch/odometry.hpp"
 #include "munch/computer.hpp"
+#include "munch/autonomous.hpp"
 #include "munch/data_recorder.hpp"
 #include "pros/abstract_motor.hpp"
+#include "pros/motors.h"
 
 using namespace pros;
 
@@ -30,7 +32,9 @@ void initialize() {
 
 	// Set drivetrain to hold
 	leftMotors.set_brake_mode(MotorBrake::hold);
+	leftMotors.set_zero_position_all(0);
 	rightMotors.set_brake_mode(MotorBrake::hold);
+	rightMotors.set_zero_position_all(0);
 
 	// Set encoder zeros
 	initialize_odom();
@@ -52,8 +56,14 @@ void competition_initialize() {}
 
 void autonomous() {
 
-	moveToPoint(25, 0);
-	moveToPoint(50, 10);
+	driveFor(10, 127, 999999);
+
+	pros::delay(99999999);
+
+	pros::delay(3000);
+
+	runFarsideAuto();
+	
 	pros::delay(99999999);
 
 	leftMotors.move(127);
@@ -116,8 +126,7 @@ void opcontrol() {
 
 			updateLift();
 			updateClaw();
-			updateArm();
-
+			updateRoller();
 			// Update robot control functions
 			updateOdometry();
 		}

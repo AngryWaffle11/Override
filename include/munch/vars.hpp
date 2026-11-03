@@ -46,7 +46,7 @@ inline float trackWidth = 12;
 // Define subsystem motors
 inline pros::MotorGroup lift({4, -7});
 inline pros::Motor claw(5);
-inline pros::Motor roller(-6);
+inline pros::Motor roller(6);
 
 // Define Odometers
 inline pros::Rotation verticalPod(-11);

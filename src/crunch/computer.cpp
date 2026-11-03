@@ -21,31 +21,52 @@ float clamp(auto value, auto max_value){
     }
 }
 
+void lowerLift(){
+    bool loweringLift = true;
+    while (true){
+        // Lower lift fully with one press
+        if (liftLimit.get_value()==1){
+            lift.brake();
+            loweringLift = false;
+            break; // end function
+        } else {
+            lift.move(-127);
+            loweringLift = true;
+        }
+    }
+}
+
 // TODO: Make tilt correction. target pos is -1.3
 
 //TODO: Make claw auto lift
 
 // Angular pid tuning
-Pid_Tuning headingPid{1.6, 1.0, 0.68};
+//Pid_Tuning headingPid{1.26, 0.0, 0.7};
+Pid_Tuning headingPid{4.0, 0.3, 7.0};
 // Tune pid for linear distances pursuit
-Pid_Tuning linearPid = {7.5, 0.0, 15.0, 127.0};
+//Pid_Tuning linearPid = {7.2, 0.0, 2.0, 127.0};
+Pid_Tuning linearPid = {12.0, 0.0, 5.7};
 
 // Heading PID
-void updateHeading(float setPoint){
+void updateHeading(float setPoint, int timeout){
     // Declare local variables
     float prevHeading=0, error, prevError, derivative, integral;
     const float INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
-    const int INTEGRAL_RANGE = 10; // this is the range that integral kicks in +-20 degrees
-    const bool END_CONDITION = true; // This allows the function to end via end condition
-    const int EXIT_RANGE = 4; // This is the range of error +- that the control loop will end
+    const float INTEGRAL_RANGE = 0.8; // this is the range that integral kicks in +-20 degrees
+    const bool END_CONDITION = false; // This allows the function to end via end condition
+    const int EXIT_RANGE = 1; // This is the range of error +- that the control loop will end
+    const short EARLY_EXIT_TIME = 300; // this is how many ms the robot will wait to settle
+    short run_time = 0; // counts for the function timeout
+    short zero_time; // stores the time for end condition
+    bool timing = false;
 
-    while (true){
+    while (run_time < timeout){
         // Collect sensor values
         float heading = -imu.get_rotation();
 
         // Base calculations
         error = setPoint - heading;
-        derivative = prevError-error;
+        derivative = error - prevError;
         if (fabs(error) < INTEGRAL_RANGE){
             integral += error;
         }
@@ -57,44 +78,59 @@ void updateHeading(float setPoint){
         float output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
 
         // Set the motors to react to the output
-        leftMotors.move(output);
-        rightMotors.move(-output);
+        leftMotors.move(-output);
+        rightMotors.move(output);
 
         // Delay to give time to refresh
         pros::delay(20);
-        prevHeading = imu.get_heading();
+        prevHeading = heading;
         prevError = error;
 
         // Check end condition
         if (END_CONDITION){
+            if (timing){
+                // starts timer if not already started
+                if (zero_time > 0) zero_time = run_time;
+            }
             if (fabs(error) < EXIT_RANGE){
-                pros::delay(200);
-                if (fabs(error) < EXIT_RANGE){
-                    // Stop motors and end the loop
-                    leftMotors.brake();
-                    rightMotors.brake();
-                    break;
+                if (run_time - zero_time >= EARLY_EXIT_TIME){
+                    if (fabs(error) < EXIT_RANGE){
+                        // Stop motors and end the loop
+                        leftMotors.brake();
+                        rightMotors.brake();
+                        break;
+                    }
+                } else {
+                    timing = false;
+                    zero_time = 0; // reset time origin
                 }
             }
         }
         pros::delay(20);
+        run_time += 20;
     }
+    leftMotors.brake();
+    rightMotors.brake();
 }
 
 // Linear pid to drive in a direct line
-void driveFor(float setpoint, int maxSpeed){
+void driveFor(float setpoint, int maxSpeed, int timeout){
     // Declare local variables
     float prevHeading=0, error, prevError, derivative, integral;
     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
     const int INTEGRAL_RANGE = 10; // this is the range that integral kicks in +-20 degrees
     const bool END_CONDITION = true; // This allows the function to end via end condition
-    const int EXIT_RANGE = 4; // This is the range of error +- that the control loop will end
+    const float EXIT_RANGE = 0.3; // This is the range of error +- that the control loop will end
+    const short EARLY_EXIT_TIME = 300; // robot will exit if settled for 300ms
+    int run_time = 0; // this counts for the timeout exit condition
+    short zero_time = 0; // this stores the time for the exit condition
+    bool timing = false;
 
-    float origin = verticalPod.get_position()/36000.0 * 6.2832;
+    float origin = (verticalPod.get_position()/36000.0) * 2*M_PI;
 
-    while (true){
+    while (run_time < timeout){
         // Get sensor values
-        float verticalDist = verticalPod.get_position()/36000.0 * 6.2832;
+        float verticalDist = (verticalPod.get_position()/36000.0) * 2*M_PI;
         float distance = verticalDist - origin;
 
         // Get error
@@ -112,17 +148,29 @@ void driveFor(float setpoint, int maxSpeed){
         leftMotors.move(output);
         rightMotors.move(output);
 
-        // This is the end condition
-        if (fabs(error) < EXIT_RANGE){
-            pros::delay(200);
+        // Check end condition
+        if (END_CONDITION){
+            if (timing){
+                // starts timer if not already started
+                if (zero_time > 0) zero_time = run_time;
+            }
             if (fabs(error) < EXIT_RANGE){
-                leftMotors.brake();
-                rightMotors.brake();
-                break;
+                if (run_time - zero_time >= EARLY_EXIT_TIME){
+                    if (fabs(error) < EXIT_RANGE){
+                        // Stop motors and end the loop
+                        leftMotors.brake();
+                        rightMotors.brake();
+                        break;
+                    }
+                } else {
+                    timing = false;
+                    zero_time = 0; // reset time origin
+                }
             }
         }
 
         pros::delay(20);
+        run_time += 20;
     }
 }
 

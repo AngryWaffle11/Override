@@ -41,6 +41,8 @@ void printMainScreen(){
     performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());
     performanceData.bufferLine("Claw Temp: %f", claw.get_temperature());
+    performanceData.bufferLine("Distance: %f", (verticalPod.get_position()/36000.0) * 2*M_PI);
+    performanceData.bufferLine("Turns: %f", verticalPod.get_position()/36000.0);
 
     // display all queued text
     performanceData.refresh_text();

@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Gui testing",
+    "project_name": "Main",
     "target": "v5",
     "templates": {
       "kernel": {
@@ -592,7 +592,7 @@
       }
     },
     "upload_options": {
-      "description": "testing custom gui function",
+      "description": "main code for use in competition",
       "icon": "alien",
       "slot": 1
     },
