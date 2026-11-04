@@ -22,6 +22,7 @@ using namespace pros;
 void load_ui(){
     formatMainScreen();
     formatTerminal();
+    formatAutonSelector();
 }
 
 /*
@@ -72,7 +73,12 @@ void updateScreen(){
         - send and forget message system
         - scroll features
         */
-    } else if (state == 2){
+    } else if (state == AUTON_SELECTOR){
+        printAutonSelector();
+        /*
+        - display autonomous names and descriptions
+        - allow user to select autonomous
+        */
        
     }
 

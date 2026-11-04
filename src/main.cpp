@@ -7,7 +7,6 @@
 #include "munch/autonomous.hpp"
 #include "munch/data_recorder.hpp"
 #include "pros/abstract_motor.hpp"
-#include "pros/motors.h"
 
 using namespace pros;
 
@@ -113,8 +112,6 @@ void autonomous() {
 }
 
 void opcontrol() {
-
-
 	// All operator controls go here
 	while (true) {
 		if (!recording){

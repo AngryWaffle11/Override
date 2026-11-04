@@ -7,6 +7,9 @@
 void enterTerminal(lv_event_t * e){
     state = TERMINAL;
 }
+void enterAutonSelector(lv_event_t * e){
+    state = AUTON_SELECTOR;
+}
 void formatMainScreen(){
     // Set main screen background color to cherry blossom pink: ffb7c5
     lv_obj_set_style_bg_color(mainScreen, CHERRY_PINK, LV_PART_MAIN);
@@ -22,6 +25,7 @@ void formatMainScreen(){
 
     // Set button actions
     terminalButton.addAction(enterTerminal);
+    autonomousButton.addAction(enterAutonSelector);
 }
 void printMainScreen(){
     // Get global objects
@@ -37,6 +41,7 @@ void printMainScreen(){
     performanceData.bufferLine("X: %f", global.x);
     performanceData.bufferLine("Y: %f", global.y);
     performanceData.bufferLine("Heading: %d", -imu.get_rotation());
+    performanceData.bufferLine("Current Autonomous: %s", autonNames[autonIndex]);
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());
@@ -67,5 +72,40 @@ void printTerminal(){
 
     printWindow.refresh_text();
 
+    crashIndicator.countTick();
+}
+void selectNextAuton(lv_event_t * e){
+    autonIndex++;
+    // There are only 2 auton routes atm
+    if (autonIndex > 1){
+        autonIndex = 0;
+    }
+}
+void selectAuton(lv_event_t * e){
+    // Go back to main screen after selecting autonomous
+    state = MAIN_SCREEN;
+}
+void formatAutonSelector(){
+    // Set background color to cherry pink
+    lv_obj_set_style_bg_color(autonSelector, CHERRY_PINK, LV_PART_MAIN);
+
+    // Set button actions
+    nextButton.addAction(selectNextAuton);
+    selectAutonButton.addAction(selectAuton);
+}
+void printAutonSelector(){
+    // Get global objects
+    lv_obj_set_parent(buttonBackdrop, autonSelector);
+    lv_obj_set_parent(buttonBackdrop, 0); // move backdrop behind buttons
+    crashIndicator.setParent(autonSelector);
+    menuButton.setParent(autonSelector);
+
+    // Print autonomous names and descriptions
+    // This line prints every part of the description without multiple buffer calls
+    autonList.bufferLine(autonDescription[autonIndex]);
+
+    autonList.refresh_text();
+
+    // Tick crash indicator
     crashIndicator.countTick();
 }

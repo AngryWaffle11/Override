@@ -70,3 +70,6 @@ inline lv_color_t CHERRY_PINK = lv_color_hex(0xFFB7C5);
 inline lv_color_t IRON = lv_color_hex(0x48494B);
 // Other variables used for the gui
 inline short updateDelay = 50; // this is how many milliseconds until next gui update
+
+// Define misc globals
+inline short autonIndex = 0; // this is the index of the currently selected autonomous

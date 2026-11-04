@@ -33,5 +33,23 @@ inline lv_obj_t * terminal = lv_obj_create(NULL);
 inline const int TERMINAL = 1;
 void formatTerminal();
 void printTerminal();
-// Create a text container to go behind the buttons
+// Create a text container to go on screen
 inline uitext printWindow(terminal, 5, -5, 340, 230);
+
+// Autonomous selector
+inline lv_obj_t * autonSelector = lv_obj_create(NULL);
+inline const int AUTON_SELECTOR = 2;
+void formatAutonSelector();
+void printAutonSelector();
+inline const char * autonNames[2] = {"Close Side", "Skills"}; // this is the name of the currently selected autonomous
+// This is an index that stores the currently selected autonomous descriptions
+inline const char * autonDescription[2] = {
+    "Score preload and the 2 closest stacks and end in midfield",
+    "Score preload, 2 closest stacks, and score from matchloader"
+};
+// Create a text container to show autonomous names and descriptions
+inline uitext autonList(autonSelector, 5, -5, 340, 100);
+// Create a button to select the currently highlighted autonomous
+inline uibutton selectAutonButton(autonSelector, "Select", LV_ALIGN_BOTTOM_RIGHT, -15, -75);
+// Create a button to go to the next autonomous in the list
+inline uibutton nextButton(autonSelector, "Next", LV_ALIGN_BOTTOM_RIGHT, -15, -135);
