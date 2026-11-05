@@ -41,8 +41,12 @@ void printMainScreen(){
     performanceData.bufferLine("X: %f", global.x);
     performanceData.bufferLine("Y: %f", global.y);
     performanceData.bufferLine("Heading: %f", global.theta);
-    performanceData.bufferLine("Current Autonomous: %s", autonNames[autonIndex]);
-    performanceData.bufferLine("Lift Position: %f", lift.get_position());
+    if (autonIndex >= 0){
+        performanceData.bufferLine("Current Autonomous: %s", autonNames[autonIndex]);
+    } else {
+        performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
+    }
+    performanceData.bufferLine("Lift Position: %d", lift.get_position_all());
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());

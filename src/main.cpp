@@ -59,7 +59,8 @@ void competition_initialize() {}
 
 void autonomous() {
 	if (autonIndex == -1){
-		
+		// This slot is for testing functions for auton
+		setLiftPos(1);
 	} else if (autonIndex == 0){
 		runFarsideAuto();
 	} else if (autonIndex == 1){
@@ -70,6 +71,7 @@ void autonomous() {
 void opcontrol() {
 	// Yeild control to the driver
 	driverControl = true;
+	usingLift = true;
 
 	// All operator controls go here
 	while (true) {

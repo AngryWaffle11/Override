@@ -27,13 +27,18 @@ void lowerLift(){
         // Lower lift fully with one press
         if (liftLimit.get_value()==1){
             lift.brake();
+            lift.set_zero_position_all(0);
             usingLift = false;
             break; // end function
         } else {
             lift.move(-127);
-            usingLift = true;
         }
+        pros::delay(20);
     }
+}
+
+void setLiftPos(short position){
+    liftPosition = liftPositions[position - 1];
 }
 
 // TODO: Make tilt correction. target pos is -1.3
@@ -317,6 +322,42 @@ float controlLift(float setPoint){
 
     // This is the raw distance the lift needs to travel
     error = setPoint - lift.get_position();
+    derivative = error - prevError;
+    // Get integral
+    if (fabs(error) < INTEGRAL_RANGE){
+        if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+            integral += error;
+        }
+    }
+    // Clamp to prevent an extremely large integral wind up.
+    integral = clamp(integral, INTEGRAL_CAP);
+    // zero integral when it crosses 0;
+    if (fabs(error) < 0.05){
+        integral = 0;
+    }
+
+    float output = liftTuning.kp*error + liftTuning.ki*integral + liftTuning.kd*derivative;
+ 
+    return output;
+}
+
+float trackPin(float setPoint){
+    // Declare local variables
+    float prevHeading=0, error, prevError, derivative, integral;
+    const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
+    const int INTEGRAL_RANGE = 20; // this is the error range that integral kicks in
+    const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
+    const bool END_CONDITION = true; // This allows the function to end via end condition
+    const float EXIT_RANGE = 0.5; // This is the range of error +- that the control loop will end
+    const short EARLY_EXIT_TIME = 100; // robot will exit if settled for 100ms
+    int run_time = 0; // this counts for the timeout exit condition
+    short zero_time = 0; // this stores the time for the exit condition
+    bool timing = false;
+
+    float pinX; // This needs to take the pin location from the camera
+
+    // This is the raw distance the lift needs to travel
+    error = setPoint - pinX;
     derivative = error - prevError;
     // Get integral
     if (fabs(error) < INTEGRAL_RANGE){

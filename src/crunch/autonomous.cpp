@@ -3,19 +3,17 @@
 
 void runFarsideAuto(){
     // Flip toggle
-    roller.move(127);
-    lift.move(127);
+    roller.move(127); // flip toggle to color
+    setLiftPos(2); // raise lift
     pros::delay(300);
-    lift.brake();
     pros::delay(350);
     roller.brake();
 
     // Score preload
     driveFor(13, 80, 900);
-    lift.move(-80);
+    setLiftPos(1);
     pros::delay(350);
-    lift.brake();
-    claw.move(-127);
+    claw.move(-127); // release pin
     pros::delay(150);
 
     // Collect pinstack 1
@@ -79,7 +77,7 @@ void runFarsideAuto(){
 void runSkillsAuto(){
     // Flip toggle
     roller.move(127);
-    lift.move(127);
+    setLiftPos(2);
     pros::delay(300);
     lift.brake();
     pros::delay(350);
@@ -87,66 +85,59 @@ void runSkillsAuto(){
 
     // Score preload
     driveFor(13, 80, 900);
-    lift.move(-80);
+    setLiftPos(1);
     pros::delay(350);
     lift.brake();
-    claw.move(-127);
+    claw.move(-127); // open claw
     pros::delay(150);
 
     // Collect pinstack 1
     driveFor(-8, 90, 500); // back away from goal
-    claw.brake(); // stop claw
+    claw.brake();
     updateHeading(-45, 500); // turn to loader
     driveFor(24.5, 127, 1500); // drive towards loader
     updateHeading(7.5, 700); // face stack
-    lowerLift(); // lower lift all the way
-    claw.move(-127); // open claw
-    driveFor(7.3, 90, 1000); // drive into stack
-    claw.move(127); // close claw
-    driveFor(3, 127, 300); // finish collection
+    lowerLift();
+    openClaw = true;
+    driveFor(10, 90, 1200); // drive into stack
     pros::delay(100);
-    lift.move(127); // pick up pinstack
+    setLiftPos(2); // get pinstack off the ground
     pros::delay(100);
-    lift.brake();
 
     // Score pinstack 1
     updateHeading(124, 800); // turn to goal
-    claw.brake(); // stop claw movement
-    lift.move(90); // lift pinstack
+    setLiftPos(3); // raise to score height
     driveFor(15.2, 90, 1000); // drive to goal
-    lift.brake();
-    lift.move(-90); // lower lift
+    setLiftPos(2); // lower lift
     pros::delay(450);
-    lift.brake();
     claw.move(-127); // release pinstack
 
     // Collect pinstack 2
-    driveFor(-10, 75, 900); // back away from goal
+    driveFor(-10, 75, 1000); // back away from goal
     claw.brake(); // stop claw movement
-    updateHeading(80, 500); // turn towards pinstack 2
-    lowerLift();
-    driveFor(20, 90, 1300); // move towards pinstack
-    claw.move(-127); // open claw
-    driveFor(6, 60, 500); // drive into stack
-    claw.move(127); // close claw
+    updateHeading(77, 500); // turn towards pinstack 2
+    setLiftPos(0);
+    driveFor(20, 110, 1300); // move towards pinstack
+    openClaw = true;
+    driveFor(6.5, 80, 500); // drive into stack
     pros::delay(150);
-    lift.move(127); // pick up pinstack
-    pros::delay(300);
-    lift.brake();
+    setLiftPos(2); // pick up pinstack
+    pros::delay(100);
 
     // Score pinstack 2
     updateHeading(216, 800); // face goal
-    lift.move(127); // raise pinstack
+    setLiftPos(4); // raise to scoring height
     driveFor(14.5, 90, 900); // drive to goal
-    lift.brake();
-    lift.move(-127); // lower lift
-    pros::delay(500);
-    lift.brake();
-    claw.move(-127); // open claw
+    setLiftPos(3); // lower lift
+    pros::delay(400);
+    claw.move(-127); // release pinstack
 
     // Move to loader
     driveFor(-10, 90, 600); // back away from goal
-    claw.brake(); // stop claw movement
+    claw.brake();
+    updateHeading(280, 500); // turn to loader
+    driveFor(35, 127, 1000); // drive to loader
+    updateHeading(-43, 500); // face loader
 }
 
 void natesAuto(){

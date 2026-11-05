@@ -12,6 +12,7 @@
 #pragma once
 
 #include "main.h" // IWYU pragma: keep
+#include "pros/ai_vision.h"
 #include "pros/ai_vision.hpp"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
@@ -61,6 +62,11 @@ inline pros::adi::Button liftLimit('a');
 
 // Define variables related to vision sensor
 inline pros::AIVision clawCam(14);
+inline pros::aivision_color_s yellow_pin(1, 166, 146, 83, 15, 0.9);
+inline pros::aivision_color_s red_pin(2, 129, 14, 14, 10, 0.74);
+inline pros::aivision_color_s blue_pin(3, 12, 90, 132, 15, 0.38);
+inline pros::aivision_code_s red_yellow(2, 1);
+inline pros::aivision_code_s blue_yellow(3, 1);
 
 // Define globals used in odometry
 inline Position global = {0, 0, 0};
@@ -73,10 +79,11 @@ inline short updateDelay = 50; // this is how many milliseconds until next gui u
 
 // Define variables used for control tasks
 inline float liftPosition = 0;
-inline float liftPositions[] = {450, 1080, 1640, 2223, 2654, 3050};
+inline float liftPositions[] = {0,450, 1080, 1640, 2223, 2654, 3050};
 inline short liftSpeed = 127; // controls the automated lift control speeds
-inline bool usingLift = true; // is active when the lift is resetting
+inline bool usingLift = false; // is active when the lift is resetting
+inline bool openClaw; // is active when the claw is toggled to be open
 
 // Define misc globals
-inline bool driverControl = false; // ends auton related tasks
-inline short autonIndex = -1; // this is the index of the currently selected autonomous
+inline bool driverControl = false; // ends tasks that take control from the driver
+inline short autonIndex = 1; // this is the index of the currently selected autonomous
