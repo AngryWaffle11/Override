@@ -22,16 +22,16 @@ float clamp(auto value, auto max_value){
 }
 
 void lowerLift(){
-    bool loweringLift = true;
+    usingLift = true;
     while (true){
         // Lower lift fully with one press
         if (liftLimit.get_value()==1){
             lift.brake();
-            loweringLift = false;
+            usingLift = false;
             break; // end function
         } else {
             lift.move(-127);
-            loweringLift = true;
+            usingLift = true;
         }
     }
 }
@@ -45,15 +45,16 @@ void lowerLift(){
 Pid_Tuning headingPid{4.0, 0.3, 7.0};
 // Tune pid for linear distances pursuit
 //Pid_Tuning linearPid = {7.2, 0.0, 2.0, 127.0};
-Pid_Tuning linearPid = {12.0, 0.0, 5.7};
+Pid_Tuning linearPid = {12.0, 0.15, 5.7};
 
 // Heading PID
 void updateHeading(float setPoint, int timeout){
     // Declare local variables
     float prevHeading=0, error, prevError, derivative, integral;
     const float INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
-    const float INTEGRAL_RANGE = 0.8; // this is the range that integral kicks in +-20 degrees
-    const bool END_CONDITION = false; // This allows the function to end via end condition
+    const float INTEGRAL_RANGE = 10.0; // this is max error to where integral can kick in
+    const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
+    const bool END_CONDITION = true; // This allows the function to end via end condition
     const int EXIT_RANGE = 1; // This is the range of error +- that the control loop will end
     const short EARLY_EXIT_TIME = 300; // this is how many ms the robot will wait to settle
     short run_time = 0; // counts for the function timeout
@@ -68,7 +69,9 @@ void updateHeading(float setPoint, int timeout){
         error = setPoint - heading;
         derivative = error - prevError;
         if (fabs(error) < INTEGRAL_RANGE){
-            integral += error;
+            if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+                integral += error;
+            }
         }
 
         // Clamp to prevent an extremely large integral wind up.
@@ -118,10 +121,11 @@ void driveFor(float setpoint, int maxSpeed, int timeout){
     // Declare local variables
     float prevHeading=0, error, prevError, derivative, integral;
     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
-    const int INTEGRAL_RANGE = 10; // this is the range that integral kicks in +-20 degrees
+    const int INTEGRAL_RANGE = 3; // this is the error range that integral kicks in
+    const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
     const bool END_CONDITION = true; // This allows the function to end via end condition
-    const float EXIT_RANGE = 0.3; // This is the range of error +- that the control loop will end
-    const short EARLY_EXIT_TIME = 300; // robot will exit if settled for 300ms
+    const float EXIT_RANGE = 0.5; // This is the range of error +- that the control loop will end
+    const short EARLY_EXIT_TIME = 100; // robot will exit if settled for 100ms
     int run_time = 0; // this counts for the timeout exit condition
     short zero_time = 0; // this stores the time for the exit condition
     bool timing = false;
@@ -138,7 +142,17 @@ void driveFor(float setpoint, int maxSpeed, int timeout){
         // Get derivative
         derivative = prevError - error;
         // Get integral
-        integral += error;
+        if (fabs(error) < INTEGRAL_RANGE){
+            if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+                integral += error;
+            }
+        }
+        // Clamp to prevent an extremely large integral wind up.
+        integral = clamp(integral, INTEGRAL_CAP);
+        // zero integral when it crosses 0;
+        if (fabs(error) < 0.05){
+            integral = 0;
+        }
 
         // Perform main calculation
         float output = linearPid.kp*error + linearPid.ki*integral + linearPid.kd*derivative;
@@ -172,6 +186,9 @@ void driveFor(float setpoint, int maxSpeed, int timeout){
         pros::delay(20);
         run_time += 20;
     }
+    // Stop motors if code times out
+    leftMotors.brake();
+    rightMotors.brake();
 }
 
 // Calculate turning curve using pure pursuit
@@ -280,4 +297,41 @@ void moveToPoint(float setx, float sety){
         }
         pros::delay(REFRESH_DELAY);
     }
+}
+
+// This is the pid tuning for the lift
+Pid_Tuning liftTuning = {1.0, 0.0, 0.0};
+// This controls the lift position in a task
+float controlLift(float setPoint){
+    // Declare local variables
+    float prevHeading=0, error, prevError, derivative, integral;
+    const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
+    const int INTEGRAL_RANGE = 20; // this is the error range that integral kicks in
+    const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
+    const bool END_CONDITION = true; // This allows the function to end via end condition
+    const float EXIT_RANGE = 0.5; // This is the range of error +- that the control loop will end
+    const short EARLY_EXIT_TIME = 100; // robot will exit if settled for 100ms
+    int run_time = 0; // this counts for the timeout exit condition
+    short zero_time = 0; // this stores the time for the exit condition
+    bool timing = false;
+
+    // This is the raw distance the lift needs to travel
+    error = setPoint - lift.get_position();
+    derivative = error - prevError;
+    // Get integral
+    if (fabs(error) < INTEGRAL_RANGE){
+        if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+            integral += error;
+        }
+    }
+    // Clamp to prevent an extremely large integral wind up.
+    integral = clamp(integral, INTEGRAL_CAP);
+    // zero integral when it crosses 0;
+    if (fabs(error) < 0.05){
+        integral = 0;
+    }
+
+    float output = liftTuning.kp*error + liftTuning.ki*integral + liftTuning.kd*derivative;
+ 
+    return output;
 }

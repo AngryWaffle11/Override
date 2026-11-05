@@ -71,5 +71,12 @@ inline lv_color_t IRON = lv_color_hex(0x48494B);
 // Other variables used for the gui
 inline short updateDelay = 50; // this is how many milliseconds until next gui update
 
+// Define variables used for control tasks
+inline float liftPosition = 0;
+inline float liftPositions[] = {450, 1080, 1640, 2223, 2654, 3050};
+inline short liftSpeed = 127; // controls the automated lift control speeds
+inline bool usingLift = true; // is active when the lift is resetting
+
 // Define misc globals
-inline short autonIndex = 0; // this is the index of the currently selected autonomous
+inline bool driverControl = false; // ends auton related tasks
+inline short autonIndex = -1; // this is the index of the currently selected autonomous

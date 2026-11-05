@@ -6,6 +6,7 @@
 #include "munch/computer.hpp"
 #include "munch/autonomous.hpp"
 #include "munch/data_recorder.hpp"
+#include "munch/task_manager.hpp"
 #include "pros/abstract_motor.hpp"
 
 using namespace pros;
@@ -31,12 +32,15 @@ void initialize() {
 
 	// Set drivetrain to hold
 	leftMotors.set_brake_mode(MotorBrake::hold);
-	leftMotors.set_zero_position_all(0);
 	rightMotors.set_brake_mode(MotorBrake::hold);
-	rightMotors.set_zero_position_all(0);
 
 	// Set encoder zeros
 	initialize_odom();
+	lift.set_zero_position_all(0);
+
+	// Start task manager
+	start_task_manager();
+
 }
 
 void disabled() {
@@ -54,64 +58,19 @@ void disabled() {
 void competition_initialize() {}
 
 void autonomous() {
-
-	driveFor(10, 127, 999999);
-
-	pros::delay(99999999);
-
-	pros::delay(3000);
-
-	runFarsideAuto();
-	
-	pros::delay(99999999);
-
-	leftMotors.move(127);
-	rightMotors.move(127);
-	pros::delay(500);
-	rightMotors.move(-60);
-	leftMotors.move(-60);
-	pros::delay(410);
-	
-
-	leftMotors.move(-25);
-	rightMotors.move(25);
-	pros::delay(1150);
-
-	lift.move(100);
-	pros::delay(200);
-
-	pros::delay(400);
-	leftMotors.move(-80);
-	rightMotors.move(-80);
-	pros::delay(400);
-
-	
-	leftMotors.move(-60);
-	rightMotors.move(-60);
-	pros::delay(400);
-
-	lift.move(-115);
-	pros::delay(800);
-
-	pros::delay(200);
-//	claw.toggle();
-	pros::delay(200);
-
-	lift.move(127);
-	pros::delay(200);	
-
-	leftMotors.move(-100);
-	rightMotors.move(-100);
-	pros::delay(400);
-
-	
-	
-	
-	leftMotors.brake();
-	rightMotors.brake();
+	if (autonIndex == -1){
+		
+	} else if (autonIndex == 0){
+		runFarsideAuto();
+	} else if (autonIndex == 1){
+		runSkillsAuto();
+	}
 }
 
 void opcontrol() {
+	// Yeild control to the driver
+	driverControl = true;
+
 	// All operator controls go here
 	while (true) {
 		if (!recording){

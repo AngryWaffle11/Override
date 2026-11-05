@@ -40,8 +40,9 @@ void printMainScreen(){
     performanceData.bufferLine("Odometry Data: ");
     performanceData.bufferLine("X: %f", global.x);
     performanceData.bufferLine("Y: %f", global.y);
-    performanceData.bufferLine("Heading: %d", -imu.get_rotation());
+    performanceData.bufferLine("Heading: %f", global.theta);
     performanceData.bufferLine("Current Autonomous: %s", autonNames[autonIndex]);
+    performanceData.bufferLine("Lift Position: %f", lift.get_position());
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());
