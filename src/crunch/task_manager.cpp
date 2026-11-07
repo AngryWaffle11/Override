@@ -37,11 +37,12 @@ int claw_controller(){
     return 1;
 }
 
-// This helps the driver pick up pins easily using claw sensors
+// This helps the robot pick up pins easily
+// It includes vision tracking to turn the robot to the target
 int claw_assist(){
-    while (true){
+    while (!driverControl){
         // Check to see if the claw is open first
-        if (openClaw){
+        if (openClaw && !clawInUse){
             // Check to see if a pin is inside the claw
             if (clawProx.get_distance() < 80){
                 claw.move(127); // intake with the claw for a short time
@@ -49,6 +50,11 @@ int claw_assist(){
                 openClaw = false; // yeild control back to the driver
                 claw.brake(); // stop claw if not in driver control
             }
+
+            // Use pid and aivision sensor to guide robot to pin
+            float output = updateVisionGuidance(camCenterX);
+            // This will subtract from translational pid motor voltage
+            visionCorrection = output;
         }
 
         pros::delay(50);

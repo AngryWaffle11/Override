@@ -20,6 +20,7 @@ using namespace pros;
 
 // This formats all of the screens once at the start of the code
 void load_ui(){
+    lv_obj_set_style_bg_color(pinkScreen, CHERRY_PINK, LV_PART_MAIN);
     formatMainScreen();
     formatTerminal();
     formatAutonSelector();
@@ -62,7 +63,8 @@ void updateScreen(){
     // state is changed by buttons on the screen
     if (state == MAIN_SCREEN){
         // Display homescreen information
-        printMainScreen();
+        lv_screen_load(pinkScreen);
+        //printMainScreen();
         /*
         - Odometry data
         - Motor temperatures

@@ -8,6 +8,7 @@
 #include "munch/data_recorder.hpp"
 #include "munch/task_manager.hpp"
 #include "pros/abstract_motor.hpp"
+#include "pros/ai_vision.h"
 
 using namespace pros;
 
@@ -38,6 +39,12 @@ void initialize() {
 	initialize_odom();
 	lift.set_zero_position_all(0);
 
+	// Initialize aivision sensor
+	clawCam.enable_detection_types(AivisionModeType::colors);
+	clawCam.set_color(yellow_pin);
+	clawCam.set_color(red_pin);
+	clawCam.set_color(blue_pin);
+
 	// Start task manager
 	start_task_manager();
 
@@ -60,7 +67,8 @@ void competition_initialize() {}
 void autonomous() {
 	if (autonIndex == -1){
 		// This slot is for testing functions for auton
-		setLiftPos(1);
+		openClaw = true;
+		driveFor(25, 127, 99999);
 	} else if (autonIndex == 0){
 		runFarsideAuto();
 	} else if (autonIndex == 1){

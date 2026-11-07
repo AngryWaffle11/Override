@@ -56,13 +56,17 @@ void updateLift(){
 
 void updateClaw(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
+        clawInUse = true;
         openClaw = false;
         claw.move(127);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
+        clawInUse = true;
         openClaw = true;
         claw.move(-127);
     } else if (openClaw == false) {
         claw.brake();
+    } else {
+        clawInUse = false;
     }
 }
 

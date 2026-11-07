@@ -161,11 +161,17 @@ void driveFor(float setpoint, int maxSpeed, int timeout){
 
         // Perform main calculation
         float output = linearPid.kp*error + linearPid.ki*integral + linearPid.kd*derivative;
-        clamp(output, maxSpeed);
+
+        // Scale vision correction to output
+        float visionOutput = output * visionCorrection;
+
+
+        int leftPower = clamp(output-visionCorrection, maxSpeed);
+        int rightPower = clamp(output+visionCorrection, maxSpeed);
 
         // Set the motor voltage
-        leftMotors.move(output);
-        rightMotors.move(output);
+        leftMotors.move(leftPower);
+        rightMotors.move(rightPower);
 
         // Check end condition
         if (END_CONDITION){
@@ -309,16 +315,10 @@ Pid_Tuning liftTuning = {1.0, 0.0, 0.0};
 // This controls the lift position in a task
 float controlLift(float setPoint){
     // Declare local variables
-    float prevHeading=0, error, prevError, derivative, integral;
+    float error, prevError, derivative, integral;
     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
-    const int INTEGRAL_RANGE = 20; // this is the error range that integral kicks in
+    const int INTEGRAL_RANGE = 100; // this is the error range that integral kicks in
     const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
-    const bool END_CONDITION = true; // This allows the function to end via end condition
-    const float EXIT_RANGE = 0.5; // This is the range of error +- that the control loop will end
-    const short EARLY_EXIT_TIME = 100; // robot will exit if settled for 100ms
-    int run_time = 0; // this counts for the timeout exit condition
-    short zero_time = 0; // this stores the time for the exit condition
-    bool timing = false;
 
     // This is the raw distance the lift needs to travel
     error = setPoint - lift.get_position();
@@ -337,28 +337,25 @@ float controlLift(float setPoint){
     }
 
     float output = liftTuning.kp*error + liftTuning.ki*integral + liftTuning.kd*derivative;
- 
-    return output;
+    return output; // This is used in task_manager
 }
 
-float trackPin(float setPoint){
+// Vision pid tuning
+Pid_Tuning visionTuning = {0.0001, 0.0, 0.0};
+float updateVisionGuidance(float setPoint){
     // Declare local variables
-    float prevHeading=0, error, prevError, derivative, integral;
-    const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
+    float error, prevError, derivative, integral;
+    const float INTEGRAL_CAP = 25/visionTuning.ki; // this prevents integral windup
     const int INTEGRAL_RANGE = 20; // this is the error range that integral kicks in
-    const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
-    const bool END_CONDITION = true; // This allows the function to end via end condition
-    const float EXIT_RANGE = 0.5; // This is the range of error +- that the control loop will end
-    const short EARLY_EXIT_TIME = 100; // robot will exit if settled for 100ms
-    int run_time = 0; // this counts for the timeout exit condition
-    short zero_time = 0; // this stores the time for the exit condition
-    bool timing = false;
+    const float DERIVATIVE_INTEGRAL_RANGE = 200; // this is the minimum rate of change where integral can kick in
+    const short MAX_POWER = 50; // This is the max % of power that this loop can use to turn the robot. domain: [1, 100]
 
-    float pinX; // This needs to take the pin location from the camera
+    float pinX = clawCam.get_object(0).object.color.xoffset; // This needs to take the pin location from the camera
 
     // This is the raw distance the lift needs to travel
     error = setPoint - pinX;
     derivative = error - prevError;
+    prevError = error;
     // Get integral
     if (fabs(error) < INTEGRAL_RANGE){
         if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
@@ -372,7 +369,12 @@ float trackPin(float setPoint){
         integral = 0;
     }
 
-    float output = liftTuning.kp*error + liftTuning.ki*integral + liftTuning.kd*derivative;
+    if (clawCam.get_object_count() < 1){
+        // return 0 if no objects are found
+        return 0;
+    }
+
+    float output = liftTuning.kp*error;// + liftTuning.ki*integral + liftTuning.kd*derivative;
  
-    return output;
+    return clamp(output, 20);
 }

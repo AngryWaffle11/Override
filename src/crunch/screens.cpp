@@ -46,7 +46,8 @@ void printMainScreen(){
     } else {
         performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
     }
-    performanceData.bufferLine("Lift Position: %d", lift.get_position_all());
+    performanceData.bufferLine("Vision obj count: %d", clawCam.get_object_count());
+    performanceData.bufferLine("Vision obj X: %d", clawCam.get_object(0).object.color.xoffset);
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());

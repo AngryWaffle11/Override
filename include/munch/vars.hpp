@@ -61,6 +61,7 @@ inline pros::Optical toggle(16);
 inline pros::adi::Button liftLimit('a');
 
 // Define variables related to vision sensor
+inline short camCenterX = 130;
 inline pros::AIVision clawCam(14);
 inline pros::aivision_color_s yellow_pin(1, 166, 146, 83, 15, 0.9);
 inline pros::aivision_color_s red_pin(2, 129, 14, 14, 10, 0.74);
@@ -83,7 +84,9 @@ inline float liftPositions[] = {0,450, 1080, 1640, 2223, 2654, 3050};
 inline short liftSpeed = 127; // controls the automated lift control speeds
 inline bool usingLift = false; // is active when the lift is resetting
 inline bool openClaw; // is active when the claw is toggled to be open
+inline bool clawInUse = false; // is active when the claw is being opened via driver
+inline short visionCorrection = 0; // This is the voltage the robot uses to correct steering from vision guidance
 
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
-inline short autonIndex = 1; // this is the index of the currently selected autonomous
+inline short autonIndex = -1; // this is the index of the currently selected autonomous
