@@ -40,7 +40,7 @@ void initialize() {
 	lift.set_zero_position_all(0);
 
 	// Initialize aivision sensor
-	clawCam.enable_detection_types(AivisionModeType::colors);
+	clawCam.enable_detection_types(AivisionModeType::objects);
 	clawCam.set_color(yellow_pin);
 	clawCam.set_color(red_pin);
 	clawCam.set_color(blue_pin);
@@ -67,8 +67,7 @@ void competition_initialize() {}
 void autonomous() {
 	if (autonIndex == -1){
 		// This slot is for testing functions for auton
-		openClaw = true;
-		driveFor(25, 127, 99999);
+		
 	} else if (autonIndex == 0){
 		runFarsideAuto();
 	} else if (autonIndex == 1){

@@ -41,13 +41,14 @@ void printMainScreen(){
     performanceData.bufferLine("X: %f", global.x);
     performanceData.bufferLine("Y: %f", global.y);
     performanceData.bufferLine("Heading: %f", global.theta);
-    if (autonIndex >= 0){
+    if (autonIndex >= 0 && autonIndex < sizeof(autonNames)){
         performanceData.bufferLine("Current Autonomous: %s", autonNames[autonIndex]);
     } else {
         performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
     }
     performanceData.bufferLine("Vision obj count: %d", clawCam.get_object_count());
-    performanceData.bufferLine("Vision obj X: %d", clawCam.get_object(0).object.color.xoffset);
+    performanceData.bufferLine("Vision obj X: %d", clawCam.get_object(0).object.element.xoffset);
+    performanceData.bufferLine("VisionCorrection: %d", visionCorrection);
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());

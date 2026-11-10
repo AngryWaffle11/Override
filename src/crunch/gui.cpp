@@ -63,8 +63,8 @@ void updateScreen(){
     // state is changed by buttons on the screen
     if (state == MAIN_SCREEN){
         // Display homescreen information
-        lv_screen_load(pinkScreen);
-        //printMainScreen();
+    //    lv_screen_load(pinkScreen); // this makes the whole screen pink
+        printMainScreen();
         /*
         - Odometry data
         - Motor temperatures

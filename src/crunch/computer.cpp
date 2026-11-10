@@ -52,12 +52,52 @@ Pid_Tuning headingPid{4.0, 0.3, 7.0};
 //Pid_Tuning linearPid = {7.2, 0.0, 2.0, 127.0};
 Pid_Tuning linearPid = {12.0, 0.15, 5.7};
 
-// Heading PID
-void updateHeading(float setPoint, int timeout){
+// Vision pid tuning
+Pid_Tuning visionTuning = {0.0001, 0.0, 0.0};
+float updateVisionGuidance(float setPoint){
     // Declare local variables
-    float prevHeading=0, error, prevError, derivative, integral;
+    float error, prevError, derivative, integral;
+    const float INTEGRAL_CAP = 25/visionTuning.ki; // this prevents integral windup
+    const int INTEGRAL_RANGE = 20; // this is the error range that integral kicks in
+    const float DERIVATIVE_INTEGRAL_RANGE = 200; // this is the minimum rate of change where integral can kick in
+    const short MAX_POWER = 100; // This is the max % of power that this loop can use to turn the robot. domain: [1, 100]
+
+    float pinX = clawCam.get_object(0).object.element.xoffset; // This needs to take the pin location from the camera
+
+    // This is the raw distance the lift needs to travel
+    error = setPoint - pinX;
+    derivative = error - prevError;
+    prevError = error;
+    // Get integral
+    if (fabs(error) < INTEGRAL_RANGE){
+        if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+            integral += error;
+        }
+    }
+    // Clamp to prevent an extremely large integral wind up.
+    integral = clamp(integral, INTEGRAL_CAP);
+    // zero integral when it crosses 0;
+    if (fabs(error) < 0.05){
+        integral = 0;
+    }
+
+    if (clawCam.get_object_count() < 1){
+        // return 0 if no objects are found
+        return 0;
+    }
+
+    float output = visionTuning.kp*error + visionTuning.ki*integral + visionTuning.kd*derivative;
+ 
+    return clamp(output, MAX_POWER);
+}
+
+// Heading PID
+void updateHeading(float setPoint, int timeout, bool visionGuidance){
+    // Declare local variables
+    float prevHeading=0, error, prevError, derivative, integral, output;
     const float INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
     const float INTEGRAL_RANGE = 10.0; // this is max error to where integral can kick in
+    const float VISION_RANGE = 10.0; // this is the max error to where the vision can guide the robot
     const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
     const bool END_CONDITION = true; // This allows the function to end via end condition
     const int EXIT_RANGE = 1; // This is the range of error +- that the control loop will end
@@ -70,20 +110,29 @@ void updateHeading(float setPoint, int timeout){
         // Collect sensor values
         float heading = -imu.get_rotation();
 
-        // Base calculations
+        // Calculate error first
         error = setPoint - heading;
-        derivative = error - prevError;
-        if (fabs(error) < INTEGRAL_RANGE){
-            if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
-                integral += error;
-            }
-        }
 
-        // Clamp to prevent an extremely large integral wind up.
-        integral = clamp(integral, INTEGRAL_CAP);
-        
-        // Scale everything to the output
-        float output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
+        // Use error to switch between different pid sensors
+        if (visionGuidance && fabs(error) < VISION_RANGE){
+            // Use vision guidance for most precise code
+            // Vision pid uses a percentage output rather than raw voltage.
+            output = 127 * updateVisionGuidance(camCenterX); // 127 * converts % to voltage
+        } else {
+            // Continue calculating pid based on heading
+            derivative = error - prevError;
+            if (fabs(error) < INTEGRAL_RANGE){
+                if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+                    integral += error;
+                }
+            }
+
+            // Clamp to prevent an extremely large integral wind up.
+            integral = clamp(integral, INTEGRAL_CAP);
+            
+            // Scale everything to the output
+            output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
+        }
 
         // Set the motors to react to the output
         leftMotors.move(-output);
@@ -161,13 +210,10 @@ void driveFor(float setpoint, int maxSpeed, int timeout){
 
         // Perform main calculation
         float output = linearPid.kp*error + linearPid.ki*integral + linearPid.kd*derivative;
+        clamp(output, maxSpeed); // prevent extremely large values
 
-        // Scale vision correction to output
-        float visionOutput = output * visionCorrection;
-
-
-        int leftPower = clamp(output-visionCorrection, maxSpeed);
-        int rightPower = clamp(output+visionCorrection, maxSpeed);
+        int leftPower = clamp(output, maxSpeed);
+        int rightPower = clamp(output, maxSpeed);
 
         // Set the motor voltage
         leftMotors.move(leftPower);
@@ -338,43 +384,4 @@ float controlLift(float setPoint){
 
     float output = liftTuning.kp*error + liftTuning.ki*integral + liftTuning.kd*derivative;
     return output; // This is used in task_manager
-}
-
-// Vision pid tuning
-Pid_Tuning visionTuning = {0.0001, 0.0, 0.0};
-float updateVisionGuidance(float setPoint){
-    // Declare local variables
-    float error, prevError, derivative, integral;
-    const float INTEGRAL_CAP = 25/visionTuning.ki; // this prevents integral windup
-    const int INTEGRAL_RANGE = 20; // this is the error range that integral kicks in
-    const float DERIVATIVE_INTEGRAL_RANGE = 200; // this is the minimum rate of change where integral can kick in
-    const short MAX_POWER = 50; // This is the max % of power that this loop can use to turn the robot. domain: [1, 100]
-
-    float pinX = clawCam.get_object(0).object.color.xoffset; // This needs to take the pin location from the camera
-
-    // This is the raw distance the lift needs to travel
-    error = setPoint - pinX;
-    derivative = error - prevError;
-    prevError = error;
-    // Get integral
-    if (fabs(error) < INTEGRAL_RANGE){
-        if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
-            integral += error;
-        }
-    }
-    // Clamp to prevent an extremely large integral wind up.
-    integral = clamp(integral, INTEGRAL_CAP);
-    // zero integral when it crosses 0;
-    if (fabs(error) < 0.05){
-        integral = 0;
-    }
-
-    if (clawCam.get_object_count() < 1){
-        // return 0 if no objects are found
-        return 0;
-    }
-
-    float output = liftTuning.kp*error;// + liftTuning.ki*integral + liftTuning.kd*derivative;
- 
-    return clamp(output, 20);
 }

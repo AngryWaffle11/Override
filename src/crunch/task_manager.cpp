@@ -25,7 +25,7 @@ int claw_controller(){
     while (!driverControl){
         // When openClaw is set to true, this sets and forgets the voltage
         if (openClaw){
-            claw.move(-127);
+        //    claw.move(-127);
             while (openClaw){
                 pros::delay(50);
             }
@@ -61,6 +61,8 @@ int claw_assist(){
     }
     return 1;
 }
+
+
 
 // This starts every task according to need
 void start_task_manager(){
