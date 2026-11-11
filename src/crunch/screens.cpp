@@ -53,8 +53,6 @@ void printMainScreen(){
     performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());
     performanceData.bufferLine("Claw Temp: %f", claw.get_temperature());
-    performanceData.bufferLine("Distance: %f", (verticalPod.get_position()/36000.0) * 2*M_PI);
-    performanceData.bufferLine("Turns: %f", verticalPod.get_position()/36000.0);
 
     // display all queued text
     performanceData.refresh_text();
@@ -69,7 +67,7 @@ void formatTerminal(){
 void printTerminal(){
     // Get global objects
     lv_obj_set_parent(buttonBackdrop, terminal);
-    lv_obj_set_parent(buttonBackdrop, 0); // move backdrop behind buttons
+    lv_obj_move_to_index(buttonBackdrop, 0); // move backdrop behind buttons
     crashIndicator.setParent(terminal);
     // Load terminal
     lv_screen_load(terminal);
@@ -81,6 +79,7 @@ void printTerminal(){
 
     crashIndicator.countTick();
 }
+
 void selectNextAuton(lv_event_t * e){
     autonIndex++;
     // There are only 2 auton routes atm
@@ -103,13 +102,21 @@ void formatAutonSelector(){
 void printAutonSelector(){
     // Get global objects
     lv_obj_set_parent(buttonBackdrop, autonSelector);
-    lv_obj_set_parent(buttonBackdrop, 0); // move backdrop behind buttons
+    lv_obj_move_to_index(buttonBackdrop, 0); // move backdrop behind buttons
     crashIndicator.setParent(autonSelector);
     menuButton.setParent(autonSelector);
 
+    // display the auton selector screen
+    lv_screen_load(autonSelector);
+
     // Print autonomous names and descriptions
-    // This line prints every part of the description without multiple buffer calls
-    autonList.bufferLine(autonDescription[autonIndex]);
+    // Check to see if the autonIndex is valid
+    if (autonIndex < 0 || autonIndex >= sizeof(autonNames)){
+        autonIndex = 0; // reset to first autonomous if invalid
+    } else {
+        // This line prints every part of the description without multiple buffer calls
+        autonList.bufferLine(autonDescription[autonIndex]);
+    }
 
     autonList.refresh_text();
 

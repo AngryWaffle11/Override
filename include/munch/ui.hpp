@@ -100,9 +100,30 @@ class uitext {
     // This adds a line of text to be stacked inside textContainer
     void bufferLine(const char * format, auto value){
         // buffer holds 50 characters in each line.
-        char buffer[50];
-        // This formats the text and value together as a string and stores it in buffer.
-        snprintf(buffer, sizeof(buffer), format, value);
+        char preBuffer[150] = "\0";
+        char buffer[150] = "\0";
+        lv_point_t textSize;
+
+        // This formats the text and value together as a string and stores it in preBuffer.
+        snprintf(preBuffer, sizeof(preBuffer), format, value);
+        // This adds every character and adds newlines to keep the text contained.
+        for(int character = 0; character < sizeof(preBuffer); character++){
+            short newLineCount = 0;
+            // End the loop if the end of the string is reached
+            if (preBuffer[character] == '\0') break;
+
+            // Add the current character to the buffer
+            buffer[character + newLineCount] = preBuffer[character];
+            // Check to see if the line is longer than needed
+            lv_text_get_size(&textSize, buffer, lv_obj_get_style_text_font(textContainer, LV_PART_MAIN), 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+            if (textSize.x > lv_obj_get_width(backdrop) - 15){
+                // If the line is too long, add a newline character and reset the buffer
+                buffer[character + newLineCount] = '\n'; // adds a newline character to the end of the buffer
+                buffer[character + newLineCount + 1] = preBuffer[character]; // add the current character to the next line
+                newLineCount+=2; // Increment newLineCount to account for the added newline
+            }
+        }
+
         // Add the new line to the text that needs to be displayed
         try { // Can crash if char array is too small. This will prevent a crash.
             // Adding strings is called concatenation.
@@ -116,10 +137,36 @@ class uitext {
 
     // Prints a line of text without needing a format string.
     void bufferLine(const char * text){
+        // buffer holds 50 characters in each line.
+        char preBuffer[150] = "\0";
+        char buffer[150] = "\0";
+        lv_point_t textSize;
+
+        // This formats the text and value together as a string and stores it in preBuffer.
+        snprintf(preBuffer, sizeof(preBuffer), "%s", text);
+        short newLineCount = 0;
+        // This adds every character and adds newlines to keep the text contained.
+        for(int character = 0; character < sizeof(preBuffer); character++){
+            // End the loop if the end of the string is reached
+            if (preBuffer[character] == '\0') break;
+
+            // Add the current character to the buffer
+            buffer[character + newLineCount] = preBuffer[character];
+            // Check to see if the line is longer than needed
+            lv_text_get_size(&textSize, buffer, lv_obj_get_style_text_font(textContainer, LV_PART_MAIN), 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+            if (textSize.x > lv_obj_get_width(backdrop) - 15){
+                // If the line is too long, add a newline character
+                buffer[character + newLineCount] = '\n'; // adds a newline character to the end of the buffer
+                newLineCount+=1; // Increment newLineCount to account for the added newline
+                buffer[character + newLineCount] = preBuffer[character]; // add the current character to the next line
+            //    newLineCount+=1; // Increment newLineCount to account for the added character
+            }
+        }
+
         // Add the new line to the text that needs to be displayed
         try { // Can crash if char array is too small. This will prevent a crash.
             // Adding strings is called concatenation.
-            strcat(textBuffer, text);
+            strcat(textBuffer, buffer);
             strcat(textBuffer, "\n"); // Add a newline character to separate lines
         } catch (const std::exception& e) {
             // Handle the error (e.g., log it, throw a custom exception, etc.)

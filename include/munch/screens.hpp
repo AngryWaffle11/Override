@@ -50,8 +50,8 @@ inline const char * autonDescription[2] = {
 // Create a text container to show autonomous names and descriptions
 inline uitext autonList(autonSelector, 5, -5, 340, 100);
 // Create a button to select the currently highlighted autonomous
-inline uibutton selectAutonButton(autonSelector, "Select", LV_ALIGN_BOTTOM_RIGHT, -15, -75);
+inline uibutton selectAutonButton(autonSelector, "Select", LV_ALIGN_TOP_RIGHT, -15, -75);
 // Create a button to go to the next autonomous in the list
-inline uibutton nextButton(autonSelector, "Next", LV_ALIGN_BOTTOM_RIGHT, -15, -135);
+inline uibutton nextButton(autonSelector, "Next", LV_ALIGN_TOP_RIGHT, -15, -135);
 
 inline lv_obj_t * pinkScreen = lv_obj_create(NULL);
