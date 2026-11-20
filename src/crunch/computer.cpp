@@ -23,6 +23,7 @@ float clamp(auto value, auto max_value){
 
 void lowerLift(){
     usingLift = true;
+    liftPosition = 0;
     while (true){
         // Lower lift fully with one press
         if (liftLimit.get_value()==1){
@@ -46,23 +47,26 @@ void setLiftPos(short position){
 //TODO: Make claw auto lift
 
 // Angular pid tuning
-//Pid_Tuning headingPid{1.26, 0.0, 0.7};
 Pid_Tuning headingPid{4.0, 0.3, 7.0};
-// Tune pid for linear distances pursuit
-//Pid_Tuning linearPid = {7.2, 0.0, 2.0, 127.0};
+// Linear pid tuning
 Pid_Tuning linearPid = {12.0, 0.15, 5.7};
-
 // Vision pid tuning
-Pid_Tuning visionTuning = {0.0001, 0.0, 0.0};
+Pid_Tuning visionTuning = {2.0, 0.0, 0.0};
+
 float updateVisionGuidance(float setPoint){
     // Declare local variables
     float error, prevError, derivative, integral;
-    const float INTEGRAL_CAP = 25/visionTuning.ki; // this prevents integral windup
-    const int INTEGRAL_RANGE = 20; // this is the error range that integral kicks in
-    const float DERIVATIVE_INTEGRAL_RANGE = 200; // this is the minimum rate of change where integral can kick in
-    const short MAX_POWER = 100; // This is the max % of power that this loop can use to turn the robot. domain: [1, 100]
+    const float INTEGRAL_CAP = 15/visionTuning.ki; // this prevents integral windup
+    const int INTEGRAL_RANGE = 6; // this is the error range that integral kicks in
+    const float DERIVATIVE_INTEGRAL_RANGE = 2000; // this is the minimum rate of change where integral can kick in
+    const short MAX_POWER = 18; // This is the max % of power that this loop can use to turn the robot. domain: [1, 100]
 
-    float pinX = clawCam.get_object(0).object.element.xoffset; // This needs to take the pin location from the camera
+    // Get object x
+    for (int object = 0; object < clawCam.get_object_count(); object++){
+        float pinX = clawCam.get_object(object).object.color.xoffset;
+        if (clawCam.get_object(object).id == 1) break;
+    }
+    float pinX = clawCam.get_object(0).object.color.xoffset; // This needs to take the pin location from the camera
 
     // This is the raw distance the lift needs to travel
     error = setPoint - pinX;
@@ -77,7 +81,7 @@ float updateVisionGuidance(float setPoint){
     // Clamp to prevent an extremely large integral wind up.
     integral = clamp(integral, INTEGRAL_CAP);
     // zero integral when it crosses 0;
-    if (fabs(error) < 0.05){
+    if (fabs(error) < 3){
         integral = 0;
     }
 
@@ -87,38 +91,51 @@ float updateVisionGuidance(float setPoint){
     }
 
     float output = visionTuning.kp*error + visionTuning.ki*integral + visionTuning.kd*derivative;
+
+    if (fabs(error) < 6){
+        output = 0;
+        leftMotors.brake();
+        rightMotors.brake();
+    }
+
+
  
     return clamp(output, MAX_POWER);
+//    return 20 * sgn(output);
 }
 
 // Heading PID
-void updateHeading(float setPoint, int timeout, bool visionGuidance){
+void updateHeading(float setPoint, int timeout, bool instantTimeout, bool visionGuidance){
+    printf("updateHeading:");
     // Declare local variables
+    float heading;
     float prevHeading=0, error, prevError, derivative, integral, output;
     const float INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
     const float INTEGRAL_RANGE = 10.0; // this is max error to where integral can kick in
-    const float VISION_RANGE = 10.0; // this is the max error to where the vision can guide the robot
+    const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
     const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
     const bool END_CONDITION = true; // This allows the function to end via end condition
     const int EXIT_RANGE = 1; // This is the range of error +- that the control loop will end
     const short EARLY_EXIT_TIME = 300; // this is how many ms the robot will wait to settle
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition
-    bool timing = false;
+    bool timing = false; // leave this be
 
     while (run_time < timeout){
         // Collect sensor values
-        float heading = -imu.get_rotation();
+        heading = -imu.get_rotation();
 
         // Calculate error first
         error = setPoint - heading;
 
-        // Use error to switch between different pid sensors
-        if (visionGuidance && fabs(error) < VISION_RANGE){
+        // Use error to switch between different pid sensors this is disabled at the moment
+        if (visionGuidance && fabs(error) < VISION_RANGE && false){
             // Use vision guidance for most precise code
             // Vision pid uses a percentage output rather than raw voltage.
-            output = 127 * updateVisionGuidance(camCenterX); // 127 * converts % to voltage
-        } else {
+            // Open claw so camera has larger fov
+            claw.move(-40);
+            output = 127 * updateVisionGuidance(camCenterX)/100; // 127 * converts % to voltage
+        } else if (true) {
             // Continue calculating pid based on heading
             derivative = error - prevError;
             if (fabs(error) < INTEGRAL_RANGE){
@@ -130,7 +147,6 @@ void updateHeading(float setPoint, int timeout, bool visionGuidance){
             // Clamp to prevent an extremely large integral wind up.
             integral = clamp(integral, INTEGRAL_CAP);
             
-            // Scale everything to the output
             output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
         }
 
@@ -145,40 +161,55 @@ void updateHeading(float setPoint, int timeout, bool visionGuidance){
 
         // Check end condition
         if (END_CONDITION){
-            if (timing){
-                // starts timer if not already started
-                if (zero_time > 0) zero_time = run_time;
-            }
-            if (fabs(error) < EXIT_RANGE){
-                if (run_time - zero_time >= EARLY_EXIT_TIME){
-                    if (fabs(error) < EXIT_RANGE){
-                        // Stop motors and end the loop
-                        leftMotors.brake();
-                        rightMotors.brake();
-                        break;
+            if (instantTimeout && fabs(error) < EXIT_RANGE){
+                // Stop motors and end the loop
+                leftMotors.brake();
+                rightMotors.brake();
+                break;
+            } else {
+                if (timing){
+                    // starts timer if not already started
+                    if (zero_time > 0) zero_time = run_time;
+                }
+                if (fabs(error) < EXIT_RANGE){
+                    if (run_time - zero_time >= EARLY_EXIT_TIME){
+                        if (fabs(error) < EXIT_RANGE){
+                            // Stop motors and end the loop
+                            leftMotors.brake();
+                            rightMotors.brake();
+                            break;
+                        }
+                    } else {
+                        timing = false;
+                        zero_time = 0; // reset time origin
                     }
-                } else {
-                    timing = false;
-                    zero_time = 0; // reset time origin
                 }
             }
         }
         pros::delay(20);
         run_time += 20;
     }
+    // Add feedback in the terminal
+    printf("Robot turned to %f degrees in %i ms", heading, run_time);
+
+    // Stop motors if function ends early
+    if (visionGuidance){
+        claw.brake();
+    }
     leftMotors.brake();
     rightMotors.brake();
 }
 
 // Linear pid to drive in a direct line
-void driveFor(float setpoint, int maxSpeed, int timeout){
+void driveFor(float setpoint, int maxSpeed, int timeout, float addToExitRange, bool instantTimeout){
+    printf("driveFor:");
     // Declare local variables
     float prevHeading=0, error, prevError, derivative, integral;
     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
     const int INTEGRAL_RANGE = 3; // this is the error range that integral kicks in
     const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
     const bool END_CONDITION = true; // This allows the function to end via end condition
-    const float EXIT_RANGE = 0.5; // This is the range of error +- that the control loop will end
+    const float EXIT_RANGE = 0.5 + addToExitRange; // This is the range of error +- that the control loop will end
     const short EARLY_EXIT_TIME = 100; // robot will exit if settled for 100ms
     int run_time = 0; // this counts for the timeout exit condition
     short zero_time = 0; // this stores the time for the exit condition
@@ -221,21 +252,28 @@ void driveFor(float setpoint, int maxSpeed, int timeout){
 
         // Check end condition
         if (END_CONDITION){
-            if (timing){
-                // starts timer if not already started
-                if (zero_time > 0) zero_time = run_time;
-            }
-            if (fabs(error) < EXIT_RANGE){
-                if (run_time - zero_time >= EARLY_EXIT_TIME){
-                    if (fabs(error) < EXIT_RANGE){
-                        // Stop motors and end the loop
-                        leftMotors.brake();
-                        rightMotors.brake();
-                        break;
+            if (instantTimeout && fabs(error) < EXIT_RANGE){
+                // Stop motors and end the loop
+                leftMotors.brake();
+                rightMotors.brake();
+                break;
+            } else {
+                if (timing){
+                    // starts timer if not already started
+                    if (zero_time > 0) zero_time = run_time;
+                }
+                if (fabs(error) < EXIT_RANGE){
+                    if (run_time - zero_time >= EARLY_EXIT_TIME){
+                        if (fabs(error) < EXIT_RANGE){
+                            // Stop motors and end the loop
+                            leftMotors.brake();
+                            rightMotors.brake();
+                            break;
+                        }
+                    } else {
+                        timing = false;
+                        zero_time = 0; // reset time origin
                     }
-                } else {
-                    timing = false;
-                    zero_time = 0; // reset time origin
                 }
             }
         }
@@ -243,6 +281,9 @@ void driveFor(float setpoint, int maxSpeed, int timeout){
         pros::delay(20);
         run_time += 20;
     }
+    // Add feedback in the terminal
+    printf("Robot drove %f inches in %i ms", setpoint - error, run_time);
+
     // Stop motors if code times out
     leftMotors.brake();
     rightMotors.brake();
@@ -383,5 +424,5 @@ float controlLift(float setPoint){
     }
 
     float output = liftTuning.kp*error + liftTuning.ki*integral + liftTuning.kd*derivative;
-    return output; // This is used in task_manager
+    return clamp(output, maxLiftSpeed); // This is used in task_manager
 }

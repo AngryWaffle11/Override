@@ -2,3 +2,4 @@
 
 void runFarsideAuto();
 void runSkillsAuto();
+void newSkills();

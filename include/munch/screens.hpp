@@ -41,11 +41,12 @@ inline lv_obj_t * autonSelector = lv_obj_create(NULL);
 inline const int AUTON_SELECTOR = 2;
 void formatAutonSelector();
 void printAutonSelector();
-inline const char * autonNames[2] = {"Close Side", "Skills"}; // this is the name of the currently selected autonomous
+inline const char * autonNames[3] = {"Close Side", "Skills", "New Skills"}; // this is the name of the currently selected autonomous
 // This is an index that stores the currently selected autonomous descriptions
-inline const char * autonDescription[2] = {
+inline const char * autonDescription[3] = {
     "Score preload and the 2 closest stacks and end in midfield",
-    "Score preload, 2 closest stacks, and score from matchloader"
+    "Score preload, 2 closest stacks, and score from matchloader",
+    "Score preload, get stack on wall, score 2 closest stacks, and score from matchloader"
 };
 // Create a text container to show autonomous names and descriptions
 inline uitext autonList(autonSelector, 5, -5, 340, 100);

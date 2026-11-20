@@ -21,28 +21,23 @@ void updateDrivetrain(int rotation, int lateral){
 }
 
 // This is a test layout for the lift
-bool loweringLift = false;
+bool loweringLift = false, lowerLiftFlag = false;
 void updateLift(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)){
-        // Lower lift fully with one press
-        if (liftLimit.get_value()==1){
-            lift.brake();
-            loweringLift = false;
-        } else {
-            lift.move(-127);
-            loweringLift = true;
-        }
+        lowerLiftFlag = true;
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){
+        usingLift = true;
         // Raise lift
         lift.move(127);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)){
+        usingLift = true;
         // Lower lift if not all the way lowered
         if (liftLimit.get_value()==1){
             lift.brake();
         } else {
             lift.move(-127);
         }
-    } else {
+    } else if (usingLift){
         // Stop lift if nothing is pressed
         if (!loweringLift){
             lift.brake();
@@ -50,6 +45,21 @@ void updateLift(){
         if (liftLimit.get_value() == 1){
             lift.brake();
             loweringLift = false;
+        }
+    }
+
+    if (lowerLiftFlag){
+        // Lower lift fully with one press
+        if (liftLimit.get_value()==1){
+            lift.brake();
+            loweringLift = false;
+            lift.set_zero_position_all(0); // reset lift position to correct drift
+            usingLift = false; // turn on lift_controller
+            liftPosition = 100; // raise lift to collect pins easier
+            lowerLiftFlag = false;
+        } else {
+            lift.move(-127);
+            loweringLift = true;
         }
     }
 }
@@ -62,7 +72,7 @@ void updateClaw(){
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
         clawInUse = true;
         openClaw = true;
-        claw.move(-127);
+        claw.move(-40);
     } else if (openClaw == false) {
         claw.brake();
     } else {

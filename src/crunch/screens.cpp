@@ -47,7 +47,7 @@ void printMainScreen(){
         performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
     }
     performanceData.bufferLine("Vision obj count: %d", clawCam.get_object_count());
-    performanceData.bufferLine("Vision obj X: %d", clawCam.get_object(0).object.element.xoffset);
+    performanceData.bufferLine("Vision obj X: %d", clawCam.get_object(0).object.color.xoffset);
     performanceData.bufferLine("VisionCorrection: %d", visionCorrection);
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);

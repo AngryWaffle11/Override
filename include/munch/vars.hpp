@@ -46,7 +46,7 @@ inline float trackWidth = 12;
 
 // Define subsystem motors
 inline pros::MotorGroup lift({4, -7});
-inline pros::Motor claw(5);
+inline pros::Motor claw(14);
 inline pros::Motor roller(6);
 
 // Define Odometers
@@ -54,15 +54,15 @@ inline pros::Rotation verticalPod(-11);
 inline pros::Rotation horizontalPod(-12);
 
 // Define v5 sensors
-inline pros::Distance clawProx(15);
+inline pros::Distance clawProx(5);
 inline pros::Optical toggle(16);
 
 // Define 3 wire sensors
 inline pros::adi::Button liftLimit('a');
 
 // Define variables related to vision sensor
-inline short camCenterX = 130;
-inline pros::AIVision clawCam(14);
+inline short camCenterX = 135;
+inline pros::AIVision clawCam(15);
 inline pros::aivision_color_s yellow_pin(1, 166, 146, 83, 15, 0.9);
 inline pros::aivision_color_s red_pin(2, 129, 14, 14, 10, 0.74);
 inline pros::aivision_color_s blue_pin(3, 12, 90, 132, 15, 0.38);
@@ -80,7 +80,8 @@ inline short updateDelay = 50; // this is how many milliseconds until next gui u
 
 // Define variables used for control tasks
 inline float liftPosition = 0;
-inline float liftPositions[] = {0,450, 1080, 1640, 2223, 2654, 3050};
+inline short maxLiftSpeed = 127;
+inline float liftPositions[] = {0,550, 1080, 1640, 2223, 2654, 3050};
 inline short liftSpeed = 127; // controls the automated lift control speeds
 inline bool usingLift = false; // is active when the lift is resetting
 inline bool openClaw; // is active when the claw is toggled to be open
@@ -89,4 +90,4 @@ inline short visionCorrection = 0; // This is the voltage the robot uses to corr
 
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
-inline short autonIndex = -1; // this is the index of the currently selected autonomous
+inline short autonIndex = 2; // this is the index of the currently selected autonomous

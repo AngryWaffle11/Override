@@ -85,16 +85,14 @@ void updateScreen(){
     }
 
     // Look in the pros terminal to see when brain crashes occour
-    printf("Brain running \n");
+//    printf("Brain running \n"); commented out because it is not needed
 }
 
 // Print odometry data to the controller for ease of access
 void printController(){
     master.print(0, 0, "Imu: %f", -imu.get_rotation());
     pros::delay(50);
-    master.print(1, 0, "X: %f", global.x);
-    pros::delay(50);
-    master.print(2, 0, "Y: %f", global.y);
+    master.print(1, 0, "X: %f", (verticalPod.get_position()/36000.0) * 2*M_PI);
 }
 
 // Continueously runs update screen as a task

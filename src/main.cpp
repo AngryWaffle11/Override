@@ -3,12 +3,10 @@
 #include "munch/gui.hpp"
 #include "munch/controls.hpp"
 #include "munch/odometry.hpp"
-#include "munch/computer.hpp"
 #include "munch/autonomous.hpp"
 #include "munch/data_recorder.hpp"
 #include "munch/task_manager.hpp"
 #include "pros/abstract_motor.hpp"
-#include "pros/ai_vision.h"
 
 using namespace pros;
 
@@ -67,11 +65,14 @@ void competition_initialize() {}
 void autonomous() {
 	if (autonIndex == -1){
 		// This slot is for testing functions for auton
-		
+		openClaw = true;
 	} else if (autonIndex == 0){
 		runFarsideAuto();
 	} else if (autonIndex == 1){
 		runSkillsAuto();
+	} else if (autonIndex == 2){
+		pros::delay(2000);
+		newSkills();
 	}
 }
 
