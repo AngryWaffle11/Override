@@ -60,7 +60,14 @@ void disabled() {
  * This task will exit when the robot is enabled and autonomous or opcontrol
  * starts.
  */
-void competition_initialize() {}
+void competition_initialize() {
+	// enable any macros as per code
+	// This is done so that they only activate in a real match
+	if (autonIndex == 2){
+		// This flips the toggle perfectly for skills
+		enableSkillsMacro = true;
+	}
+}
 
 void autonomous() {
 	if (autonIndex == -1){
@@ -77,6 +84,11 @@ void autonomous() {
 }
 
 void opcontrol() {
+	// Perform macro check before the start
+	if (enableSkillsMacro){
+		
+	}
+
 	// Yeild control to the driver
 	driverControl = true;
 	usingLift = true;

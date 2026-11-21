@@ -55,7 +55,7 @@ void updateLift(){
             loweringLift = false;
             lift.set_zero_position_all(0); // reset lift position to correct drift
             usingLift = false; // turn on lift_controller
-            liftPosition = 100; // raise lift to collect pins easier
+            liftPosition = 175; // raise lift to collect pins easier
             lowerLiftFlag = false;
         } else {
             lift.move(-127);

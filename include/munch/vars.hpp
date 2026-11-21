@@ -88,6 +88,9 @@ inline bool openClaw; // is active when the claw is toggled to be open
 inline bool clawInUse = false; // is active when the claw is being opened via driver
 inline short visionCorrection = 0; // This is the voltage the robot uses to correct steering from vision guidance
 
+// Movement macro variables - all of these should start false
+inline bool enableSkillsMacro = false;
+
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
 inline short autonIndex = 2; // this is the index of the currently selected autonomous

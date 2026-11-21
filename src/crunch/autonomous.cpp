@@ -148,7 +148,7 @@ void newSkills(){
 
     // Score matchload
     updateHeading(-62, 1000); // face goal
-    driveFor(17.5, 127, 1000, -0.25, true); // drive to goal
+    driveFor(17.5, 127, 1000, -0.25); // drive to goal
     roller.brake(); // stop roller
     setLiftPos(1); // lower pin
     pros::delay(250); // wait for lift
@@ -157,7 +157,7 @@ void newSkills(){
 
     // Collect wallstack
     setLiftPos(2); // raise above pin
-    driveFor(-3, 127, 700, 0.0, true); // back away from goal
+    driveFor(-3, 127, 900); // back away from goal
     updateHeading(-130, 900, true); // face stack against wall
     claw.brake(); // stop claw movement
     setLiftPos(1); // lower lift
@@ -213,7 +213,7 @@ void newSkills(){
     updateHeading(-120, 500); // face pinstack 2
     driveFor(18, 127, 900, 0.0, true); // drive up to stack
     openClaw = true;
-    driveFor(6, 40, 800, 0.0, true); // collect stack
+    driveFor(8, 40, 800, 0.0, true); // collect stack
     openClaw = false;
     claw.move(127);
 
