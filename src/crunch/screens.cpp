@@ -37,22 +37,22 @@ void printMainScreen(){
     lv_screen_load(mainScreen);
 
     // Add all text to the queue
-    performanceData.bufferLine("Odometry Data: ");
-    performanceData.bufferLine("X: %f", global.x);
-    performanceData.bufferLine("Y: %f", global.y);
-    performanceData.bufferLine("Heading: %f", global.theta);
-    if (autonIndex >= 0 && autonIndex < sizeof(autonNames)){
-        performanceData.bufferLine("Current Autonomous: %s", autonNames[autonIndex]);
-    } else {
-        performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
-    }
-    performanceData.bufferLine("Vision obj count: %d", clawCam.get_object_count());
-    performanceData.bufferLine("Vision obj X: %d", clawCam.get_object(0).object.color.xoffset);
-    performanceData.bufferLine("VisionCorrection: %d", visionCorrection);
-    performanceData.bufferLine(" ");
-    performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
-    performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());
-    performanceData.bufferLine("Claw Temp: %f", claw.get_temperature());
+    performanceData.bufferLine("Odometry Data:");
+    // performanceData.bufferLine("X: {}", global.x);
+    // performanceData.bufferLine("Y: %f", global.y);
+    // performanceData.bufferLine("Heading: %f", global.theta);
+    // if (autonIndex >= 0 && autonIndex < sizeof(autonNames)){
+    //     performanceData.bufferLine("Current Autonomous: %s", autonNames[autonIndex]);
+    // } else {
+    //     performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
+    // }
+    // performanceData.bufferLine("Vision obj count: %d", clawCam.get_object_count());
+    // performanceData.bufferLine("Vision obj X: %d", clawCam.get_object(0).object.color.xoffset);
+    // performanceData.bufferLine("VisionCorrection: %d", visionCorrection);
+    // performanceData.bufferLine(" ");
+    // performanceData.bufferLine("Drive Temp: %f", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
+    // performanceData.bufferLine("Lift Temp: %f", lift.get_temperature());
+    // performanceData.bufferLine("Claw Temp: %f", claw.get_temperature());
 
     // display all queued text
     performanceData.refresh_text();
@@ -72,8 +72,12 @@ void printTerminal(){
     // Load terminal
     lv_screen_load(terminal);
 
-    // print wall of text
-    printWindow.bufferLine("Terminal down");
+    const std::string labels[] = {"sigma, specifically of the most skibidi type, are the backbone of white collar societies.",
+         "skibidi", "alpha mogger"};
+    for (std::string label : labels){
+        printWindow.bufferLine("{}", label);
+    }
+    printWindow.bufferLine("Done!");
 
     printWindow.refresh_text();
 
@@ -115,7 +119,7 @@ void printAutonSelector(){
         autonIndex = 0; // reset to first autonomous if invalid
     } else {
         // This line prints every part of the description without multiple buffer calls
-        autonList.bufferLine(autonDescription[autonIndex]);
+        autonList.bufferLine("{}", autonDescription[autonIndex]);
     }
 
     autonList.refresh_text();

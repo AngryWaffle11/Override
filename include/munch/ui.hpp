@@ -73,9 +73,16 @@ class uitext {
     private:
     lv_obj_t * textContainer;
     lv_obj_t * backdrop; // this is a rectangle that will be behind the text
-    char textBuffer[1000]; // buffer holds all of the text to be displayed
+    // This holds all of the text that needs to be printed separated into lines
+    std::vector<std::string> textBuffer; // using a dynamic array
+    //textBuffer holds all of the text that needs to be displayed
+    // This is used for the text window
+    int maxLines = 0; // this will be changed in the constructor
 
     public:
+
+    int height;
+
     // Constructor for a text container
     uitext(lv_obj_t * parent, int x, int y, int width, int height){
         // Initialize the label and backdrop that holds the text.
@@ -94,91 +101,99 @@ class uitext {
         // Set backdrop border to be iron: 48494B
         lv_obj_set_style_border_color(backdrop, lv_color_hex(0x48494B), LV_PART_MAIN);
 
-        textBuffer[0] = '\0'; // Initialize the buffer to be empty
+        textBuffer.clear(); // Initialize the buffer to be empty
+
+        // Figure out how many lines of text the container can hold
+        for (int i = 0; i < 50; i++){
+            static lv_point_t textSize; // store size of text
+            static std::string buffer; // store all test lines of text
+            buffer.append("Line \n"); // add a line
+            maxLines += 1; // add the line
+
+            // Get size of text
+            lv_text_get_size(
+                &textSize,
+                buffer.data(),
+                lv_obj_get_style_text_font(textContainer, LV_PART_MAIN),
+                0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE
+            );
+
+            // Check to see if the added line makes the text too big
+            if (textSize.y > height - 15){
+                maxLines -=1; // make container hold one less than two much
+                break; // end the loop
+            }
+        }
     }
 
+    template <typename... Args>
     // This adds a line of text to be stacked inside textContainer
-    void bufferLine(const char * format, auto value){
-        // buffer holds 50 characters in each line.
-        char preBuffer[150] = "\0";
-        char buffer[150] = "\0";
-        lv_point_t textSize;
+    void bufferLine(std::format_string<Args...> format, Args&&... value){
+        // Prebuffer processes text for the text wrapper
+        // This formats the text and data together as a string
+        std::string prebuffer = std::format(format, std::forward<Args>(value)...);
+        // This holds the text after it is separated into words
+        std::vector<std::string> wordBuffer;
+        // Buffer holds the postprocessed text from prebuffer as a line
+        std::string buffer;
 
-        // This formats the text and value together as a string and stores it in preBuffer.
-        snprintf(preBuffer, sizeof(preBuffer), format, value);
-        // This adds every character and adds newlines to keep the text contained.
-        for(int character = 0; character < sizeof(preBuffer); character++){
-            short newLineCount = 0;
-            // End the loop if the end of the string is reached
-            if (preBuffer[character] == '\0') break;
-
-            // Add the current character to the buffer
-            buffer[character + newLineCount] = preBuffer[character];
-            // Check to see if the line is longer than needed
-            lv_text_get_size(&textSize, buffer, lv_obj_get_style_text_font(textContainer, LV_PART_MAIN), 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-            if (textSize.x > lv_obj_get_width(backdrop) - 15){
-                // If the line is too long, add a newline character and reset the buffer
-                buffer[character + newLineCount] = '\n'; // adds a newline character to the end of the buffer
-                buffer[character + newLineCount + 1] = preBuffer[character]; // add the current character to the next line
-                newLineCount+=2; // Increment newLineCount to account for the added newline
+        // This splits the text into words based on whitespace
+        for (char character : prebuffer){
+            static std::string word;
+            if (character == ' '){
+                // Add the word after every whitespace
+                wordBuffer.push_back(word);
+                word.clear();
+            } else {
+                // Add the character if it is not whitespace
+                word += character;
             }
         }
 
-        // Add the new line to the text that needs to be displayed
-        try { // Can crash if char array is too small. This will prevent a crash.
-            // Adding strings is called concatenation.
-            strcat(textBuffer, buffer);
-            strcat(textBuffer, "\n"); // Add a newline character to separate lines
-        } catch (const std::exception& e) {
-            // Handle the error (e.g., log it, throw a custom exception, etc.)
-            printf("Error adding line to text buffer: %s\n", e.what());
-        }
-    }
+        lv_point_t textSize; // This holds the size of the text
+        // This adds every word and adds newlines to keep the text contained.
+        for (std::string word : wordBuffer){
+            // Add a word to the text
+            buffer.append(word); // add the word
+            buffer.append(" "); // add a space manually
+            // Store horizontal text size into textSize
+            lv_text_get_size(
+                &textSize,
+                buffer.data(),
+                lv_obj_get_style_text_font(textContainer, LV_PART_MAIN),
+                0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE
+            );
 
-    // Prints a line of text without needing a format string.
-    void bufferLine(const char * text){
-        // buffer holds 50 characters in each line.
-        char preBuffer[150] = "\0";
-        char buffer[150] = "\0";
-        lv_point_t textSize;
-
-        // This formats the text and value together as a string and stores it in preBuffer.
-        snprintf(preBuffer, sizeof(preBuffer), "%s", text);
-        short newLineCount = 0;
-        // This adds every character and adds newlines to keep the text contained.
-        for(int character = 0; character < sizeof(preBuffer); character++){
-            // End the loop if the end of the string is reached
-            if (preBuffer[character] == '\0') break;
-
-            // Add the current character to the buffer
-            buffer[character + newLineCount] = preBuffer[character];
-            // Check to see if the line is longer than needed
-            lv_text_get_size(&textSize, buffer, lv_obj_get_style_text_font(textContainer, LV_PART_MAIN), 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+            // Check to see if the text would overflow
             if (textSize.x > lv_obj_get_width(backdrop) - 15){
-                // If the line is too long, add a newline character
-                buffer[character + newLineCount] = '\n'; // adds a newline character to the end of the buffer
-                newLineCount+=1; // Increment newLineCount to account for the added newline
-                buffer[character + newLineCount] = preBuffer[character]; // add the current character to the next line
-            //    newLineCount+=1; // Increment newLineCount to account for the added character
+                // // Erase the added word
+                // for (int i = 0; i < word.length()+1; i++){
+                //     buffer.pop_back();
+                // }
+                // Add the line to the final buffer
+                textBuffer.push_back(buffer);
+                // Clear buffer and add the word
+                buffer.clear();
+                buffer.append(word);
             }
-        }
-
-        // Add the new line to the text that needs to be displayed
-        try { // Can crash if char array is too small. This will prevent a crash.
-            // Adding strings is called concatenation.
-            strcat(textBuffer, buffer);
-            strcat(textBuffer, "\n"); // Add a newline character to separate lines
-        } catch (const std::exception& e) {
-            // Handle the error (e.g., log it, throw a custom exception, etc.)
-            printf("Error adding line to text buffer: %s\n", e.what());
         }
     }
 
     // This refreshes the text container to display the full text
-    void refresh_text(){
+    // for scrolling to be specified, scroll speed must be set when switching screens
+    // Brain will crash if no text is buffered
+    void refresh_text(int startingIndex = 0){
+        // This holds the window of text that will be viewed
+        std::string finalBuffer;
+
+        // Add lines
+        for (int line = 0; line < 3; line++){
+            finalBuffer.append(textBuffer[startingIndex]);
+        }
+
         // set the text of the label to the character array that holds all of the text
-        lv_label_set_text(textContainer, textBuffer);
-        textBuffer[0] = '\0'; // Clear the buffer after refreshing
+        lv_label_set_text(textContainer, finalBuffer.data());
+        textBuffer.clear(); // Clear the buffer after refreshing
     }
 };
 
@@ -188,7 +203,7 @@ class uianimation {
     short ticks = 0; // This counts until the next frame update
     const short TICKS_PER_FRAME = 5; // This is how many ticks it takes to update the frame
     const short SIZE = 25;
-    short frame = 5; // This is the current frame of the animation
+    short frame = 1; // This is the current frame of the animation
     lv_align_t alignment; // This is the alignment of the icon
     short x, y; // Position coordinates for the icon
     bool reverseAnimation = false;
@@ -240,6 +255,7 @@ class uianimation {
 
     void countTick(){
         ticks++;
+        printf("counting tick %i", ticks);
         // scale ticks to speed
         ticks = ticks * SPEED;
         if (ticks >= TICKS_PER_FRAME){

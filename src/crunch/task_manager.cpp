@@ -12,8 +12,9 @@ int lift_controller(){
             lift.move(output);
 
             // Delay lets robot use resources somewhere else
-            pros::delay(50);
+            pros::delay(20);
         }
+        pros::delay(20);
     }
 
     return 0;

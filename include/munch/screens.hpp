@@ -33,6 +33,11 @@ inline lv_obj_t * terminal = lv_obj_create(NULL);
 inline const int TERMINAL = 1;
 void formatTerminal();
 void printTerminal();
+// Create a button to go back to main screen
+inline uibutton mainMenuButton(terminal, "Main Menu", LV_ALIGN_TOP_RIGHT, -15, -75);
+// Create scrolling buttons
+inline uibutton upScrollButton(terminal, "Scroll Up", LV_ALIGN_TOP_RIGHT, -15, -15);
+inline uibutton downScrollButton(terminal, "Scroll Down", LV_ALIGN_TOP_RIGHT, -15, -135);
 // Create a text container to go on screen
 inline uitext printWindow(terminal, 5, -5, 340, 230);
 
@@ -43,7 +48,7 @@ void formatAutonSelector();
 void printAutonSelector();
 inline const char * autonNames[3] = {"Close Side", "Skills", "New Skills"}; // this is the name of the currently selected autonomous
 // This is an index that stores the currently selected autonomous descriptions
-inline const char * autonDescription[3] = {
+inline std::string autonDescription[3] = {
     "Score preload and the 2 closest stacks and end in midfield",
     "Score preload, 2 closest stacks, and score from matchloader",
     "Score preload, get stack on wall, score 2 closest stacks, and score from matchloader"

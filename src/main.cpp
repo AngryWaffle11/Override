@@ -18,8 +18,12 @@ using namespace pros;
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-	Task TASKUPDATEBRAIN(taskUpdateBrain);
-	Task TASKUPDATECONTROLLER(taskUpdateController);
+	/* These tasks are separate from task manager because
+	they freeze up if another task interferes with the display.
+	Task manager can be disabled to troubleshoot without removing
+	the robot's ui. */
+	Task TASKUPDATEBRAIN(taskUpdateBrain); // <--
+	Task TASKUPDATECONTROLLER(taskUpdateController); // <--
 
 	// Set lift to hold
 	lift.set_brake_mode(MotorBrake::hold);
@@ -29,9 +33,6 @@ void initialize() {
 	imu.reset(true);
 	imu.set_pitch(0);
 
-	// Set drivetrain to hold
-	leftMotors.set_brake_mode(MotorBrake::hold);
-	rightMotors.set_brake_mode(MotorBrake::hold);
 
 	// Set encoder zeros
 	initialize_odom();
@@ -45,7 +46,6 @@ void initialize() {
 
 	// Start task manager
 	start_task_manager();
-
 }
 
 void disabled() {
@@ -72,7 +72,6 @@ void competition_initialize() {
 void autonomous() {
 	if (autonIndex == -1){
 		// This slot is for testing functions for auton
-		openClaw = true;
 	} else if (autonIndex == 0){
 		runFarsideAuto();
 	} else if (autonIndex == 1){
@@ -94,7 +93,7 @@ void opcontrol() {
 	usingLift = true;
 
 	// All operator controls go here
-	while (true) {
+	while (false) {
 		if (!recording){
 			// Arcade control scheme
 			int dir = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick

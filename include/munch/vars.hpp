@@ -71,6 +71,7 @@ inline pros::aivision_code_s blue_yellow(3, 1);
 
 // Define globals used in odometry
 inline Position global = {0, 0, 0};
+inline double xDistance;
 
 // Define colors used for the gui
 inline lv_color_t CHERRY_PINK = lv_color_hex(0xFFB7C5);
@@ -81,16 +82,17 @@ inline short updateDelay = 50; // this is how many milliseconds until next gui u
 // Define variables used for control tasks
 inline float liftPosition = 0;
 inline short maxLiftSpeed = 127;
-inline float liftPositions[] = {0,550, 1080, 1640, 2223, 2654, 3050};
+inline float liftPositions[] = {0,550, 1180, 1640, 2263, 2800, 3050};
 inline short liftSpeed = 127; // controls the automated lift control speeds
 inline bool usingLift = false; // is active when the lift is resetting
 inline bool openClaw; // is active when the claw is toggled to be open
 inline bool clawInUse = false; // is active when the claw is being opened via driver
 inline short visionCorrection = 0; // This is the voltage the robot uses to correct steering from vision guidance
+inline bool end = false; // this is end condition for driveFor :(
 
 // Movement macro variables - all of these should start false
 inline bool enableSkillsMacro = false;
 
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
-inline short autonIndex = 2; // this is the index of the currently selected autonomous
+inline short autonIndex = 1; // this is the index of the currently selected autonomous

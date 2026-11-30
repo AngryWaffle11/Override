@@ -63,7 +63,7 @@ void updateScreen(){
     // state is changed by buttons on the screen
     if (state == MAIN_SCREEN){
         // Display homescreen information
-    //    lv_screen_load(pinkScreen); // this makes the whole screen pink
+        // lv_screen_load(pinkScreen); // this makes the whole screen pink
         printMainScreen();
         /*
         - Odometry data
@@ -85,14 +85,14 @@ void updateScreen(){
     }
 
     // Look in the pros terminal to see when brain crashes occour
-//    printf("Brain running \n"); commented out because it is not needed
+//    printf("Brain running \n"); //commented out because it is not needed
 }
 
 // Print odometry data to the controller for ease of access
 void printController(){
     master.print(0, 0, "Imu: %f", -imu.get_rotation());
     pros::delay(50);
-    master.print(1, 0, "X: %f", (verticalPod.get_position()/36000.0) * 2*M_PI);
+    master.print(1, 0, "X: %f", xDistance);
 }
 
 // Continueously runs update screen as a task
