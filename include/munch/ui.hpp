@@ -255,7 +255,7 @@ class uianimation {
 
     void countTick(){
         ticks++;
-        printf("counting tick %i", ticks);
+    //    printf("counting tick %i", ticks);
         // scale ticks to speed
         ticks = ticks * SPEED;
         if (ticks >= TICKS_PER_FRAME){

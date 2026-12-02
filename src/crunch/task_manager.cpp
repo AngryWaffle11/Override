@@ -29,10 +29,6 @@ int toggle_controller(){
             roller.move(output);
         }
 
-        // 515 idle
-        // 645 pull toggle
-
-
         pros::delay(50);
     }
     return 0;

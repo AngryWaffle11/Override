@@ -117,7 +117,7 @@ void updateHeading(float setPoint, int timeout, bool instantTimeout, bool vision
     const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
     const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
     const bool END_CONDITION = true; // This allows the function to end via end condition
-    const float EXIT_RANGE = 0.5; // This is the range of error +- that the control loop will end
+    const float EXIT_RANGE = 1; // This is the range of error +- that the control loop will end
     const short EARLY_EXIT_TIME = 300; // this is how many ms the robot will wait to settle
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition
@@ -433,9 +433,9 @@ float controlLift(float setPoint){
     return clamp(output, maxLiftSpeed); // This is used in task_manager
 }
 
-// This is the pid tuning for the lift
+// This is the pid tuning for the toggles
 Pid_Tuning rollerTuning = {0.4, 0.0, 0.0};
-// This controls the lift position in a task
+// This controls the roller position for modular pull toggles
 float controlRoller(float setPoint){
     // Declare local variables
     float error, prevError, derivative, integral;
@@ -461,4 +461,54 @@ float controlRoller(float setPoint){
 
     float output = rollerTuning.kp*error + rollerTuning.ki*integral + rollerTuning.kd*derivative;
     return clamp(output, 127); // This can limit the force of the motor
+}
+
+// This is the pid tuning for amgular velocity
+Pid_Tuning angularVelocityTuning = {0.6, 0.0, 0.3};
+// This controls angular velocity for the controller
+int controlAngularVelocity(){
+    // Declare local variables
+    float error, prevError = 0, derivative, integral = 0, velocity;
+    float position = 0, prevPosition = 0;
+    const float INTEGRAL_CAP = (angularVelocityTuning.ki != 0) ? 25.0/angularVelocityTuning.ki : 25.0; // this prevents integral windup
+    const int INTEGRAL_RANGE = 100; // this is the error range that integral kicks in
+    const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
+
+    while(true){
+
+        angularVelocityTuning = temporary;
+
+        position = -imu.get_rotation();
+        // Get the angular velocity of the drivetrain
+        velocity = (prevPosition - position) * 100; // this is in velocity per second
+        currentthingi = velocity;
+
+        // This is the raw distance the lift needs to travel
+        error = inputVelocity - velocity;
+        moretemp = error;
+        derivative = error - prevError;
+        // Get integral
+        if (fabs(error) < INTEGRAL_RANGE){
+            if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+                integral += error;
+            }
+        }
+        // Clamp to prevent an extremely large integral wind up.
+        integral = clamp(integral, INTEGRAL_CAP);
+        // zero integral when it crosses 0;
+        if (fabs(error) < 0.05){
+            integral = 0;
+        }
+
+        float output = angularVelocityTuning.kp*error + angularVelocityTuning.ki*integral + angularVelocityTuning.kd*derivative;
+        angularVoltage = output;
+
+        pros::delay(10);
+
+        // Get previous values
+        prevError = error;
+        prevPosition = position;
+   }
+//    return clamp(output, 127); // This can limit the force of the motor
+return 1;
 }

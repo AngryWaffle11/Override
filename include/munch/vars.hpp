@@ -89,7 +89,8 @@ inline short togglePosition = 515;
 inline bool openClaw; // is active when the claw is toggled to be open
 inline bool clawInUse = false; // is active when the claw is being opened via driver
 inline short visionCorrection = 0; // This is the voltage the robot uses to correct steering from vision guidance
-inline bool end = false; // this is end condition for driveFor :(
+inline const int TURN_SPEED = 211; // this is the angular speed cap the robot can turn in driver in degrees/sec
+inline float angularVoltage, inputVelocity; // this is used in driver control to store the capped robot voltage
 
 // Movement macro variables - all of these should start false
 inline bool enableSkillsMacro = false;
@@ -97,8 +98,9 @@ inline bool enableSkillsMacro = false;
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
 inline bool SKILLS = false; // this is for macro based things that use skills
-inline short autonIndex = -1; // this is the index of the currently selected autonomous
+inline short autonIndex = 2; // this is the index of the currently selected autonomous
 
 // Temporary variables
-inline Pid_Tuning temporary = {4.0, 0.3, 7.0}; // used for active tuning
-inline float tempPosition;
+inline Pid_Tuning temporary = {0.6, 0.0, 0.3}; // used for active tuning
+inline float currentthingi = 0;
+inline float moretemp = 0;

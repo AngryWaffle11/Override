@@ -18,10 +18,10 @@ using namespace pros;
 int tuningTask(){
 	while (true){
 		num = 0;
-		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) num += 1;
-		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) num -= 1;
-		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) num += 0.1;
-		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) num -= 0.1;
+		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) num += 0.1;
+		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) num -= 0.1;
+		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) num += 0.01;
+		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) num -= 0.01;
 
 		// control what gets added
 		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) index += 1;
@@ -29,9 +29,11 @@ int tuningTask(){
 
 		master.print(0, 0, "%.2f, %.2f, %.2f", temporary.kp, temporary.ki, temporary.kd);
 		pros::delay(50);
-		master.print(1, 0, "%f", -imu.get_rotation());
+		master.print(1, 0, "%0.1f || %i", moretemp, index);
 		pros::delay(50);
-		master.print(2, 0, "value: %f", tempPosition);
+		master.print(2, 0, "value: %f", currentthingi);
+		pros::delay(100);
+		master.clear();
 		pros::delay(50);
 
 		if (index == 1) temporary.kp += num;
@@ -54,8 +56,8 @@ void initialize() {
 	Task manager can be disabled to troubleshoot without removing
 	the robot's ui. */
 	Task TASKUPDATEBRAIN(taskUpdateBrain); // <--
-//	Task TASKUPDATECONTROLLER(taskUpdateController); // <--
-		pros::Task TUNINGTASK(tuningTask);
+	Task TASKUPDATECONTROLLER(taskUpdateController); // <--
+//		pros::Task TUNINGTASK(tuningTask);
 
 	// Set lift to hold
 	lift.set_brake_mode(MotorBrake::hold);
@@ -109,7 +111,7 @@ void autonomous() {
 		leftMotors.move(127);
 		rightMotors.move(-127);
 		pros::delay(1000);
-		tempPosition = imu.get_heading();
+//		tempPosition = imu.get_rotation();
 		leftMotors.brake();
 		rightMotors.brake();
 	} else if (autonIndex == 0){
@@ -117,7 +119,6 @@ void autonomous() {
 	} else if (autonIndex == 1){
 		runSkillsAuto();
 	} else if (autonIndex == 2){
-		pros::delay(2000);
 		newSkills();
 	}
 }
@@ -160,6 +161,9 @@ void opcontrol() {
 	driverControl = true;
 	usingLift = true;
 
+	// this activates angular velocity pid and rotation
+	pros::Task CONTROL_ANGULAR_VELOCITY(controlAngularVelocity);
+
 	// All operator controls go here
 	while (true) {
 		if (!recording){
@@ -172,7 +176,7 @@ void opcontrol() {
 			updateClaw();
 			updateRoller();
 			// Update robot control functions
-			updateOdometry();
+//			updateOdometry();
 		}
 		
 		pros::delay(20);                               // Run for 20 ms then update

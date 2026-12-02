@@ -11,6 +11,7 @@
 
 #include "munch/vars.hpp"
 #include "pros/misc.h"
+#include "munch/computer.hpp"
 
 using namespace pros;
 
@@ -18,6 +19,9 @@ using namespace pros;
 void updateDrivetrain(int rotation, int lateral){
     // cubic drive curve equation is: y= x^3/127^2
     float rotationPower = pow(rotation, 3)/16129;
+    // This adds another drivecurve that scales the power to a max velocity
+    inputVelocity = TURN_SPEED * (rotationPower/127);
+
     leftMotors.move(lateral + rotationPower); //pow(lateral + rotation, 3)/ 16129);
     rightMotors.move(lateral - rotationPower); //pow(lateral - rotation, 3)/ 16129);
 }
