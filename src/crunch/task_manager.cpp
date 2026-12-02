@@ -20,6 +20,24 @@ int lift_controller(){
     return 0;
 }
 
+// This controls the roller when the modular pull toggles are on
+int toggle_controller(){
+    // Only activate while running skills
+    while(true){
+        if (SKILLS){
+            float output = controlRoller(togglePosition);
+            roller.move(output);
+        }
+
+        // 515 idle
+        // 645 pull toggle
+
+
+        pros::delay(50);
+    }
+    return 0;
+}
+
 // Listens for commands and performs actions with the claw autonomously
 int claw_controller(){
     // Only active during autonomous
@@ -64,6 +82,7 @@ int claw_assist(){
 // This starts every task according to need
 void start_task_manager(){
     pros::Task LIFT_CONTROLLER(lift_controller);
+    pros::Task TOGGLE_CONTROLLER(toggle_controller);
     pros::Task CLAW_ASSIST(claw_assist);
     pros::Task CLAW_CONTROLLER(claw_controller);
 }

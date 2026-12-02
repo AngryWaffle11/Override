@@ -16,8 +16,10 @@ using namespace pros;
 
 // Update drivetrain motor voltage according to joystick values
 void updateDrivetrain(int rotation, int lateral){
-    leftMotors.move(lateral + rotation);
-    rightMotors.move(lateral - rotation);
+    // cubic drive curve equation is: y= x^3/127^2
+    float rotationPower = pow(rotation, 3)/16129;
+    leftMotors.move(lateral + rotationPower); //pow(lateral + rotation, 3)/ 16129);
+    rightMotors.move(lateral - rotationPower); //pow(lateral - rotation, 3)/ 16129);
 }
 
 // This is a test layout for the lift
@@ -25,23 +27,23 @@ bool loweringLift = false, lowerLiftFlag = false;
 void updateLift(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)){
         lowerLiftFlag = true;
-    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){ // Raise lift
         usingLift = true;
-        // Raise lift
         lift.move(127);
-    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)){
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)){ // Lower lift
         usingLift = true;
         // Lower lift if not all the way lowered
         if (liftLimit.get_value()==1){
             lift.brake();
         } else {
-            lift.move(-127);
+            lift.move(-100);
         }
     } else if (usingLift){
         // Stop lift if nothing is pressed
         if (!loweringLift){
             lift.brake();
         }
+        // Prevent all movement if the lower limit switch is pressed
         if (liftLimit.get_value() == 1){
             lift.brake();
             loweringLift = false;
@@ -84,8 +86,16 @@ void updateRoller(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
         roller.move(55);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
-        roller.move(-55);
+        if (SKILLS){
+            togglePosition = -700;
+        } else {
+            roller.move(-55);
+        }
     } else {
-        roller.brake();
+        if (SKILLS){
+            togglePosition = -515;
+        } else {
+            roller.brake();
+        }
     }
 }

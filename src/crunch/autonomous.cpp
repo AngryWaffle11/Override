@@ -86,6 +86,8 @@ void runFarsideAuto(){
 }
 
 void runSkillsAuto(){
+    SKILLS = true;
+
         commentTerminal("Flip toggle");
     // Flip toggle
     roller.move(127);
@@ -274,7 +276,9 @@ void runSkillsAuto(){
     claw.move(-127); // release pinstack
 }
 
-void newSkills(){
+void newSkills(){\
+    SKILLS = true;
+
     // Flip Toggle
     roller.move(127);
     lowerLift(); // reset lift

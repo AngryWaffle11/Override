@@ -6,4 +6,5 @@ void updateHeading(float setPoint, int timeout, bool instantTimeout = false, boo
 void moveToPoint(float setx, float sety);
 void driveFor(float setpoint, int maxSpeed, int timeout, float addToExitRange = 0.0, bool instantTimeout = false);
 float controlLift(float setPoint);
+float controlRoller(float setPoint);
 float updateVisionGuidance(float setPoint);
