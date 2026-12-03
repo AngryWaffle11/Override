@@ -88,13 +88,13 @@ void updateClaw(){
 
 void updateRoller(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
-        roller.move(55);
-    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
         if (SKILLS){
             togglePosition = -700;
         } else {
-            roller.move(-55);
+            roller.move(55);
         }
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
+        roller.move(-55);
     } else {
         if (SKILLS){
             togglePosition = -515;

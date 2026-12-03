@@ -46,6 +46,9 @@ void printMainScreen(){
     } else {
         performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
     }
+
+    performanceData.bufferLine("LiftPosition: {}", lift.get_position());
+
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: {}", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: {}", lift.get_temperature());

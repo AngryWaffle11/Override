@@ -14,7 +14,7 @@ using namespace pros;
 
 		float num;
 		int index = 1;
-		float setDistance = 4;
+		float setDistance = 45;
 int tuningTask(){
 	while (true){
 		num = 0;
@@ -27,20 +27,23 @@ int tuningTask(){
 		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) index += 1;
 		if (index>4) index =1;
 
+		if (index == 1) temporary.kp += num;
+		else if(index == 2) temporary.ki += num;
+		else if(index == 3) temporary.kd += num;
+		else if (index == 4) setDistance += (num*100);
+		pros::delay(20);
+	}
+}
+int tuningPrintTask(){
+	while(true){
 		master.print(0, 0, "%.2f, %.2f, %.2f", temporary.kp, temporary.ki, temporary.kd);
 		pros::delay(50);
 		master.print(1, 0, "%0.1f || %i", moretemp, index);
 		pros::delay(50);
-		master.print(2, 0, "value: %f", currentthingi);
-		pros::delay(100);
+		master.print(2, 0, "value: %f", setDistance);
+		pros::delay(150);
 		master.clear();
 		pros::delay(50);
-
-		if (index == 1) temporary.kp += num;
-		else if(index == 2) temporary.ki += num;
-		else if(index == 3) temporary.kd += num;
-		else if (index == 4) setDistance += (num*10);
-		pros::delay(20);
 	}
 }
 
@@ -58,6 +61,7 @@ void initialize() {
 	Task TASKUPDATEBRAIN(taskUpdateBrain); // <--
 	Task TASKUPDATECONTROLLER(taskUpdateController); // <--
 //		pros::Task TUNINGTASK(tuningTask);
+//		pros::Task TUNINGPRINTTASK(tuningPrintTask);
 
 	// Set lift to hold
 	lift.set_brake_mode(MotorBrake::hold);
@@ -107,13 +111,13 @@ void competition_initialize() {
 
 void autonomous() {
 	if (autonIndex == -1){
-		// This slot is for testing functions for auton
-		leftMotors.move(127);
-		rightMotors.move(-127);
-		pros::delay(1000);
-//		tempPosition = imu.get_rotation();
-		leftMotors.brake();
-		rightMotors.brake();
+// 		// This slot is for testing functions for auton
+// 		leftMotors.move(127);
+// 		rightMotors.move(-127);
+// 		pros::delay(1000);
+// //		tempPosition = imu.get_rotation();
+// 		leftMotors.brake();
+// 		rightMotors.brake();
 	} else if (autonIndex == 0){
 		runFarsideAuto();
 	} else if (autonIndex == 1){
@@ -129,7 +133,7 @@ void opcontrol() {
 			while (false){
 				pros::delay(20);
 				if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
-					imu.set_heading(0);
+					imu.set_rotation(0);
 					updateHeading(setDistance, 9999999);
 				}
 			}

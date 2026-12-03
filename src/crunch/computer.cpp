@@ -1,4 +1,5 @@
 #include "munch/vars.hpp"
+#include <cmath>
 
 // Signnum function returns positive or negative one depending on the sign of the value
 short sgn(auto value){
@@ -47,7 +48,7 @@ void setLiftPos(short position){
 //TODO: Make claw auto lift
 
 // Angular pid tuning
-Pid_Tuning headingPid{4.0, 0.0, 7.0}; //old: {4.0, 0.3, 7.0};
+Pid_Tuning headingPid{4.0, 0.8, 0.22}; //old: {4.0, 0.3, 7.0};
 // Linear pid tuning
 Pid_Tuning linearPid{12.0, 0.3, 6.0}; // old: {12.0, 0.15, 5.6}
 // Vision pid tuning
@@ -106,19 +107,19 @@ float updateVisionGuidance(float setPoint){
 
 // Heading PID
 int updateHeadingCounts = 0;
-void updateHeading(float setPoint, int timeout, bool instantTimeout, bool visionGuidance){
+void updateHeading(float setPoint, int timeout, const char * comment, bool instantTimeout){
     updateHeadingCounts += 1;
-    printf("updateHeading %i \n", updateHeadingCounts);
+    printf("    updateHeading %i // %s \n", updateHeadingCounts, comment);
     // Declare local variables
     float heading;
     float prevHeading=0, error =0, prevError =0, derivative =0, integral =0, output;
     const float INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
-    const float INTEGRAL_RANGE = 10.0; // this is max error to where integral can kick in
+    const float INTEGRAL_RANGE = 5.0; // this is max error to where integral can kick in
     const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
     const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
     const bool END_CONDITION = true; // This allows the function to end via end condition
-    const float EXIT_RANGE = 1; // This is the range of error +- that the control loop will end
-    const short EARLY_EXIT_TIME = 300; // this is how many ms the robot will wait to settle
+    const float EXIT_RANGE = 0.6; // This is the range of error +- that the control loop will end
+    const short EARLY_EXIT_TIME = 200; // this is how many ms the robot will wait to settle
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition
     bool timing = false; // leave this be
@@ -130,29 +131,24 @@ void updateHeading(float setPoint, int timeout, bool instantTimeout, bool vision
         // Calculate error first
         error = setPoint - heading;
 
-        // Use error to switch between different pid sensors this is disabled at the moment
-        if (visionGuidance && fabs(error) < VISION_RANGE && false){
-            // Use vision guidance for most precise code
-            // Vision pid uses a percentage output rather than raw voltage.
-            // Open claw so camera has larger fov
-            claw.move(-40);
-            output = 127 * updateVisionGuidance(camCenterX)/100; // 127 * converts % to voltage
-        } else if (true) {
-            // Continue calculating pid based on heading
-            derivative = error - prevError;
-            if (fabs(error) < INTEGRAL_RANGE){
-                if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
-                    integral += error;
-                }
+        // Continue calculating pid based on heading
+        derivative = imu.get_gyro_rate().z;
+        if (fabs(error) < INTEGRAL_RANGE){
+            if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+                integral += error;
             }
+        }
 
-            // Clamp to prevent an extremely large integral wind up.
-            integral = clamp(integral, INTEGRAL_CAP);
-            if (fabs(error)< 0.3){ // eliminates integral when extremely close to position
-                integral = 0;
-            }
-            
-            output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
+        // Clamp to prevent an extremely large integral wind up.
+        integral = clamp(integral, INTEGRAL_CAP);
+        if (fabs(error)< 0.5){ // eliminates integral when extremely close to position
+            integral = 0;
+        }
+        
+        output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
+        
+        if (fabs(error)< 0.4){
+            output = 0;
         }
 
         // Set the motors to react to the output
@@ -165,30 +161,30 @@ void updateHeading(float setPoint, int timeout, bool instantTimeout, bool vision
         prevError = error;
 
         // Check end condition
-        if (END_CONDITION){
-            if (instantTimeout && fabs(error) < EXIT_RANGE){
-                // Stop motors and end the loop
-                leftMotors.brake();
-                rightMotors.brake();
-                break;
+        if (END_CONDITION) {
+            if (fabs(error) < EXIT_RANGE) {
+                // Exit immediately if instantTimeout is enabled
+                if (instantTimeout) {
+                    leftMotors.brake();
+                    rightMotors.brake();
+                    break;
+                }
+
+                // Start timer on the first loop inside EXIT_RANGE
+                if (zero_time == 0) {
+                    zero_time = run_time;
+                }
+
+                // Check if it has stayed in range long enough
+                if (run_time - zero_time >= EARLY_EXIT_TIME) {
+                    leftMotors.brake();
+                    rightMotors.brake();
+                    printf("!!!! Robot successfully ended within exit range!\n");
+                    break;
+                }
             } else {
-                if (timing){
-                    // starts timer if not already started
-                    if (zero_time > 0) zero_time = run_time;
-                }
-                if (fabs(error) < EXIT_RANGE){
-                    if (run_time - zero_time >= EARLY_EXIT_TIME){
-                        if (fabs(error) < EXIT_RANGE){
-                            // Stop motors and end the loop
-                            leftMotors.brake();
-                            rightMotors.brake();
-                            break;
-                        }
-                    } else {
-                        timing = false;
-                        zero_time = 0; // reset time origin
-                    }
-                }
+                // Reset timer if the robot overshoots or leaves EXIT_RANGE
+                zero_time = 0;
             }
         }
         pros::delay(20);
@@ -196,22 +192,20 @@ void updateHeading(float setPoint, int timeout, bool instantTimeout, bool vision
     }
     // Add feedback in the terminal
     printf("Robot turned to %f degrees in %i ms \n", heading, run_time);
+    printf("Setpoint was %.2f degrees\n", setPoint);
     printf("Robot was off by %f degrees \n", error);
     printf("\n"); // newline for terminal formatting
 
     // Stop motors if function ends early
-    if (visionGuidance){
-        claw.brake();
-    }
     leftMotors.brake();
     rightMotors.brake();
 }
 
 // Linear pid to drive in a direct line
 int driveForCounts = 0; // used for debugging routes
-void driveFor(float setpoint, int maxSpeed, int timeout, float addToExitRange, bool instantTimeout){
+void driveFor(float setpoint, int maxSpeed, int timeout, const char * comment, float addToExitRange, bool instantTimeout){
     driveForCounts +=1;
-    printf("driveFor %i \n", driveForCounts);
+    printf("    driveFor %i // %s\n", driveForCounts, comment);
     // Declare local variables
     float prevHeading=0, error = 0, prevError = 0, derivative = 0, integral = 0;
     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
@@ -273,6 +267,7 @@ void driveFor(float setpoint, int maxSpeed, int timeout, float addToExitRange, b
                         // Stop motors and end the loop
                         leftMotors.brake();
                         rightMotors.brake();
+                        printf("!!!! Robot successfully ended within exit range!\n");
                         break;
                     }
                 } else {
@@ -287,6 +282,7 @@ void driveFor(float setpoint, int maxSpeed, int timeout, float addToExitRange, b
     }
     // Add feedback in the terminal
     printf("Robot drove %f inches in %i ms \n", setpoint - error, run_time);
+    printf("Setpoint was %.3f inches\n", setpoint);
     printf("Robot was off by %f inches \n", error);
     printf("\n"); // newline for terminal format
 

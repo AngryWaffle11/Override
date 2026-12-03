@@ -40,7 +40,8 @@ int claw_controller(){
     while (!driverControl){
         // When openClaw is set to true, this sets and forgets the voltage
         if (openClaw){
-            claw.move(-127);
+            printf("  opening claw... \n");
+            claw.move(-60);
             while (openClaw){
                 pros::delay(50);
             }
@@ -58,13 +59,16 @@ int claw_assist(){
     while (!driverControl){
         // Check to see if the claw is open first
         if (openClaw && !clawInUse){
+            printf("  Claw searching for objects \n");
             pros::delay(300); // delay allows claw to open before sensor detects claw
             // Check to see if a pin is inside the claw
             if (clawProx.get_distance() < 80){
+                printf("  Object detected within claw. Closing claw...\n");
                 claw.move(127); // intake with the claw for a short time
                 pros::delay(1000);
                 openClaw = false; // yeild control back to the driver
                 claw.brake(); // stop claw if not in driver control
+                printf("  Claw closed!\n");
             }
         }
 
