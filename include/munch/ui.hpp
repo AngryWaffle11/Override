@@ -144,6 +144,11 @@ class uitext {
                 // Add the word after every whitespace
                 wordBuffer.push_back(word);
                 word.clear();
+            } else if (character == prebuffer.back()){
+                // Add the last word if it is the last character in the string
+                word += character; // add the last character to the word
+                wordBuffer.push_back(word);
+                word.clear();
             } else {
                 // Add the character if it is not whitespace
                 word += character;
@@ -170,13 +175,18 @@ class uitext {
                 // for (int i = 0; i < word.length()+1; i++){
                 //     buffer.pop_back();
                 // }
-                // Add the line to the final buffer
+                // Add the line to the final buffer if text would overflow
                 textBuffer.push_back(buffer);
                 // Clear buffer and add the word
                 buffer.clear();
                 buffer.append(word);
             }
         }
+        // Add the final line to the text buffer
+        textBuffer.push_back(buffer);
+        // Clear buffer
+        buffer.clear();
+    //    textBuffer = {std::format("{}", textBuffer.size())};
     }
 
     // This refreshes the text container to display the full text
@@ -187,8 +197,13 @@ class uitext {
         std::string finalBuffer;
 
         // Add lines
-        for (int line = 0; line < 3; line++){
-            finalBuffer.append(textBuffer[startingIndex]);
+        if (textBuffer.size() == 0) lv_label_set_text(textContainer, "No text buffered.");
+        else {
+            for (int line = 0; line < textBuffer.size(); line++){
+                finalBuffer.append(textBuffer[startingIndex]);
+                startingIndex += 1; // move to the next line
+                finalBuffer.append("\n"); // add a newline after every line
+            }
         }
 
         // set the text of the label to the character array that holds all of the text
