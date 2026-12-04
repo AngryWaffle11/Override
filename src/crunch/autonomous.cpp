@@ -281,12 +281,13 @@ void newSkills(){
 
     // Score preload and flip toggle
         commentTerminal("Flipping Toggle");
-    togglePosition = -700;
+    togglePosition = -650;
     lowerLift(); // zero lift
-    setLiftPos(2); // raise lift
+    liftPosition = 50; // raise lift
     pros::delay(200);
-    driveFor(10, 127, 960, "pull toggle", -0.1); // pull toggle
-    updateHeading(-80, 400, "face goal"); // face goal
+    driveFor(12, 100, 960, "pull toggle", -0.1); // pull toggle
+    updateHeading(-82, 600, "face goal"); // face goal
+    setLiftPos(2);
     driveFor(12.5, 127, 900, "drive into goal", -0.1); // drive into goal
     setLiftPos(1);
     pros::delay(200);
@@ -296,38 +297,62 @@ void newSkills(){
         commentTerminal("Collecting stack 1");
     driveFor(-10, 127, 1000, "back away from goal");
     claw.brake(); // presrve claw temp
-    updateHeading(-31.8, 1000, "face stack"); // face stack
+    updateHeading(-32, 1000, "face stack"); // face stack
     lowerLift(); // zero lift
     openClaw = true;
-    driveFor(25.5, 80, 900, "drive into stack"); // drive into stack
+    driveFor(19, 127, 900, "drive up to stack"); // drive into stack
+    driveFor(6.1, 70, 1000, "drive into stack");
     claw.move(127);
     openClaw = false;
-    pros::delay(100); // allow claw to close
-    setLiftPos(2); // raise lift
+    pros::delay(200); // allow claw to close
+    liftPosition = 50; // raise lift
 
     // Score stack 1
         commentTerminal("Scoring stack 1");
-    updateHeading(-167, 1000, "face goal"); // face goal
+    updateHeading(-163.5, 1000, "face goal"); // face goal
     setLiftPos(3); // raise lift
     claw.brake();
     driveFor(12.75, 100, 1000, "drive to goal"); // drive to goal
     setLiftPos(2);
     maxLiftSpeed = 70;
-    pros::delay(200);
+    pros::delay(300);
     claw.move(-127); // open claw
     
     // Collect stack 2
         commentTerminal("Collecting stack 2");
-    driveFor(-10, 127, 1000, "back away from goal", -0.1); // back away from goal
+    driveFor(-11, 127, 1000, "back away from goal", -0.1); // back away from goal
     claw.brake();
-    setLiftPos(1); // lower lift
-    updateHeading(-121, 500, "face pinstack"); // face pinstack
+    lowerLift(); // lower lift
+    updateHeading(-117.5, 500, "face pinstack"); // face pinstack
     openClaw = true;
-    driveFor(25, 80, 1000, "drive into stack"); // drive to stack
+    driveFor(19, 80, 1000, "drive up to stack"); // drive to stack
+    driveFor(8, 80, 1000, "drive into stack");
     claw.move(127); // collect stack
     openClaw = false;
     pros::delay(100); // wait for claw to close
-    setLiftPos(2); // raise stack off of the ground
+    liftPosition = 50; // raise stack off of the ground
+
+    // Score stack 2
+        commentTerminal("scoring stack 2");
+    updateHeading(-251.9, 1000, "face goal"); // face goal
+    setLiftPos(4);
+    pros::delay(300);
+    driveFor(16.25, 60, 1000, "drive into goal");
+    setLiftPos(3);
+    pros::delay(200);
+    claw.move(-127);
+    setLiftPos(2);
+
+    // Collect matchload 1
+    driveFor(-10, 127, 1000, "back away from goal");
+    lowerLift(); // reset lift
+    updateHeading(-116.6, 1000, "face loader");
+    driveFor(25, 127, 1000, "drive to loader");
+    updateHeading(-177.4, 1000, "face loader");
+    openClaw = true;
+    driveFor(10, 127, 1000, "push into loader");
+    claw.move(127);
+
 
 
 

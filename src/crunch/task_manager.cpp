@@ -62,7 +62,7 @@ int claw_assist(){
             printf("  Claw searching for objects \n");
             pros::delay(300); // delay allows claw to open before sensor detects claw
             // Check to see if a pin is inside the claw
-            if (clawProx.get_distance() < 80){
+            if (clawProx.get_distance() < 100){
                 printf("  Object detected within claw. Closing claw...\n");
                 claw.move(127); // intake with the claw for a short time
                 pros::delay(1000);
