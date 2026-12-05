@@ -25,7 +25,7 @@ float clamp(auto value, auto max_value){
 void lowerLift(){
     usingLift = true;
     liftPosition = 0;
-    while (true){
+    for(int run_time = 0; run_time >= 500; run_time+=20){
         // Lower lift fully with one press
         if (liftLimit.get_value()==1){
             lift.brake();
@@ -37,6 +37,8 @@ void lowerLift(){
         }
         pros::delay(20);
     }
+    lift.brake();
+    usingLift = false;
 }
 
 void setLiftPos(short position){
@@ -118,7 +120,7 @@ void updateHeading(float setPoint, int timeout, const char * comment, bool insta
     const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
     const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
     const bool END_CONDITION = true; // This allows the function to end via end condition
-    const float EXIT_RANGE = 0.6; // This is the range of error +- that the control loop will end
+    const float EXIT_RANGE = 0.7; // This is the range of error +- that the control loop will end
     const short EARLY_EXIT_TIME = 200; // this is how many ms the robot will wait to settle
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition

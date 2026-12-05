@@ -82,7 +82,7 @@ inline short updateDelay = 50; // this is how many milliseconds until next gui u
 // Define variables used for control tasks
 inline float liftPosition = 0;
 inline short maxLiftSpeed = 127;
-inline float liftPositions[] = {0, 300, 567, 836, 1064, 1337};
+inline float liftPositions[] = {0, 300, 567, 836, 1064, 1437};
 inline short liftSpeed = 127; // controls the automated lift control speeds
 inline bool usingLift = false; // is active when the lift is resetting
 inline short togglePosition = 515;
@@ -98,7 +98,7 @@ inline bool enableSkillsMacro = false;
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
 inline bool SKILLS = false; // this is for macro based things that use skills
-inline short autonIndex = 2; // this is the index of the currently selected autonomous
+inline short autonIndex = 0; // this is the index of the currently selected autonomous
 
 // Temporary variables
 inline Pid_Tuning temporary = {4.0, 0.8, 0.22}; // used for active tuning

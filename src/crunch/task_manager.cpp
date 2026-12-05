@@ -67,7 +67,8 @@ int claw_assist(){
                 claw.move(127); // intake with the claw for a short time
                 pros::delay(1000);
                 openClaw = false; // yeild control back to the driver
-                claw.brake(); // stop claw if not in driver control
+//                claw.brake(); // stop claw if not in driver control claw needs to be stopped manually now
+                claw.move(40);
                 printf("  Claw closed!\n");
             }
         }
