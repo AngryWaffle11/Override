@@ -12,19 +12,20 @@
 #include "munch/vars.hpp"
 
 // Settings
-const float WHEELCIRCUMFERENCE = 6.2832;
-const float HORIZONTALENCODERDISTANCE = 1; // set h encoder distance from pivot point to 1 inch
+const float WHEELCIRCUMFERENCE = 6.1742; // ! changed to 6.17422 from 6.1642 from the original 6.2832 based on tuning
+const float HORIZONTALENCODERDISTANCE = 5.37; // set h encoder distance from pivot point to 6 inches
 
 // Odometry is updated in main using this function
 void updateOdometry(){
     // Define local variables used for odom
-    static Position local;
+    Position local;
     static double prevHeading;
     static double prevPosV;
     static double prevPosH;
 
     // Get sensor values
-    float heading = imu.get_rotation()*(M_PI / 180); // heading in radians
+    float headingDeg = -imu.get_rotation(); // heading in degrees for brain screen
+    float heading = headingDeg*(M_PI / 180); // heading in radians for calculations
     float verticalDist = verticalPod.get_position()/36000.0; // convert encoder units to turns
     float horizontalDist = horizontalPod.get_position()/36000.0; // convert encode units to turns
 
@@ -40,34 +41,42 @@ void updateOdometry(){
     prevPosH = horizontalDist;
 
     // Use linear method if deltaTheta is 0
-    if (fabs(deltaTheta) < 0.0001){
+    if (fabs(deltaTheta) < 0.00001){
         // Get sideways movement: distance - arc caused by rotation
-        local.y = deltash - (HORIZONTALENCODERDISTANCE * deltaTheta);
+        local.y = deltasv;
         // Get forwards movement
-        local.x = deltasv;
+        local.x = deltash;
     }
     // Use arc method if deltaTheta is anything other than 0
-    else {
+    else if (true) {
         // Get radius
-        float radius = deltasv/deltaTheta;
+        float radius_v = deltasv/deltaTheta;
         // Get from forwards movement
-        local.x = radius*sin(deltaTheta);
-        local.y = radius - radius*cos(deltaTheta);
+    //    local.x = radius*sin(deltaTheta);
+    //    local.y = radius - radius*cos(deltaTheta);
 
         // Recollect new radius
-        radius = (deltash - (HORIZONTALENCODERDISTANCE * deltaTheta)) / deltaTheta;
+    //    radius = (deltash - (HORIZONTALENCODERDISTANCE * deltaTheta)) / deltaTheta;
+        float radius_h = (deltash / deltaTheta) - HORIZONTALENCODERDISTANCE;
         // Get from strafing movement
-        local.x -= radius - radius*cos(deltaTheta);
-        local.y += radius*sin(deltaTheta);
+    //    local.x -= radius - radius*cos(deltaTheta);
+    //    local.y += radius*sin(deltaTheta);
+        // ! new local calculations using chord aproximations
+        double chordScale = 2.0 * sin(deltaTheta/2.0);
+        local.x = chordScale * radius_h;
+        local.y = chordScale * radius_v;
     }
 
+    // Use average heading for more accuracy on high speed turns
+    double averageHeading = heading - (deltaTheta / 2.0);
+
     // Translate to global cordinates
-    global.x += local.x*cos(heading) - local.y*sin(heading);
-    global.y += local.y*cos(heading) + local.x*sin(heading);
-    global.theta = heading; // use this for consistent heading
+    global.x += local.x*cos(averageHeading) - local.y*sin(averageHeading);
+    global.y += local.y*cos(averageHeading) + local.x*sin(averageHeading);
+    global.theta = heading; // use this for consistent heading throughout all code
 
     // Delay to let robot refresh
-    pros::delay(20);
+    pros::delay(10);
 }
 
 int runOdom(){

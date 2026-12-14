@@ -130,10 +130,8 @@ void updateHeading(float setPoint, int timeout, const char * comment, bool insta
         // Collect sensor values
         heading = -imu.get_rotation();
 
-        // Calculate error first
+        // Calculate values
         error = setPoint - heading;
-
-        // Continue calculating pid based on heading
         derivative = imu.get_gyro_rate().z;
         if (fabs(error) < INTEGRAL_RANGE){
             if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
@@ -201,6 +199,77 @@ void updateHeading(float setPoint, int timeout, const char * comment, bool insta
     // Stop motors if function ends early
     leftMotors.brake();
     rightMotors.brake();
+}
+int turnToPointCounts = 0;
+// Convert heading offset to degrees and move as standard heading
+void turnToPoint(float x, float y, int timeout, const char * comment, bool instantTimeout){
+    printf("    turnToPoint %i // %s \n", turnToPointCounts, comment);
+    // Declare local variables
+    float heading;
+    float prevHeading=0, error =0, prevError =0, derivative =0, integral =0, output;
+    const float INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
+    const float INTEGRAL_RANGE = 5.0; // this is max error to where integral can kick in
+    const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
+    const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
+    const bool END_CONDITION = true; // This allows the function to end via end condition
+    const float EXIT_RANGE = 0.7; // This is the range of error +- that the control loop will end
+    const short EARLY_EXIT_TIME = 200; // this is how many ms the robot will wait to settle
+    short run_time = 0; // counts for the function timeout
+    short zero_time; // stores the time for end condition
+    bool timing = false; // leave this be
+
+    // This is the start of the loop
+    while (run_time <= timeout){
+        // Get the heading the robot needs to turn to
+        double pointTheta = atan2(y - global.y, x - global.x); // translate robot to (0,0)
+        double currentHeading = global.theta; // get odometry heading
+
+        error = (pointTheta - currentHeading) * 180/M_PI; // convert error to degrees to use the same pid tuning as heading
+        derivative = -imu.get_gyro_rate().z; // get velocity of imu
+        if (fabs(error) < INTEGRAL_RANGE){
+            if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+                integral += error;
+            }
+        }
+        // Clamp to prevent an extremely large integral wind up.
+        integral = clamp(integral, INTEGRAL_CAP);
+
+        float output = error * headingPid.kp + integral * headingPid.ki + derivative * headingPid.kd;
+
+        // This is the deadband of output power
+        if (fabs(error)< 0.5){
+            output = 0;
+        }
+
+        // Check end condition
+        if (END_CONDITION) {
+            if (fabs(error) < EXIT_RANGE) {
+                // Exit immediately if instantTimeout is enabled
+                if (instantTimeout) {
+                    leftMotors.brake();
+                    rightMotors.brake();
+                    break;
+                }
+
+                // Start timer on the first loop inside EXIT_RANGE
+                if (zero_time == 0) {
+                    zero_time = run_time;
+                }
+
+                // Check if it has stayed in range long enough
+                if (run_time - zero_time >= EARLY_EXIT_TIME) {
+                    leftMotors.brake();
+                    rightMotors.brake();
+                    printf("!!!! Robot successfully ended within exit range!\n");
+                    break;
+                }
+            } else {
+                // Reset timer if the robot overshoots or leaves EXIT_RANGE
+                zero_time = 0;
+            }
+        } 
+        pros::delay(20); // delay to save resources
+    }
 }
 
 // Linear pid to drive in a direct line
@@ -506,7 +575,7 @@ int controlAngularVelocity(){
         // Get previous values
         prevError = error;
         prevPosition = position;
-   }
+    }
 //    return clamp(output, 127); // This can limit the force of the motor
-return 1;
+    return 1;
 }

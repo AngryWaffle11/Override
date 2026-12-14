@@ -20,10 +20,10 @@ void updateDrivetrain(int rotation, int lateral){
     // cubic drive curve equation is: y= x^3/127^2
     float rotationPower = pow(rotation, 3)/16129;
     // This adds another drivecurve that scales the power to a max velocity
-    inputVelocity = TURN_SPEED * (rotationPower/127);
+    inputVelocity = 70 * (rotationPower/127);
 
-    leftMotors.move(lateral + rotationPower); //pow(lateral + rotation, 3)/ 16129);
-    rightMotors.move(lateral - rotationPower); //pow(lateral - rotation, 3)/ 16129);
+    leftMotors.move(lateral + inputVelocity); //pow(lateral + rotation, 3)/ 16129);
+    rightMotors.move(lateral - inputVelocity); //pow(lateral - rotation, 3)/ 16129);
 }
 
 // This is a test layout for the lift
@@ -67,24 +67,41 @@ void updateLift(){
             lift.move(-127);
             loweringLift = true;
         }
+        // Cotrol 2 bar
+        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
+            arm.move(127);
+        } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
+            arm.move(-127);
+        } else {
+            arm.brake();
+        }
     }
 }
 
 void updateClaw(){
-    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
-        clawInUse = true;
-        openClaw = false;
-        claw.move(127);
-    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
-        clawInUse = true;
-        openClaw = true;
-        claw.move(-40);
-    } else if (openClaw == false) {
-        claw.brake();
-    } else {
-        clawInUse = false;
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)){
+        claw.toggle();
+    }
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
+        wrist.toggle();
     }
 }
+
+// void updateClaw(){
+//     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
+//         clawInUse = true;
+//         openClaw = false;
+//         claw.move(127);
+//     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
+//         clawInUse = true;
+//         openClaw = true;
+//         claw.move(-40);
+//     } else if (openClaw == false) {
+//         claw.brake();
+//     } else {
+//         clawInUse = false;
+//     }
+// }
 
 void updateRoller(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){

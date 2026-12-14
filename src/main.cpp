@@ -73,7 +73,7 @@ void initialize() {
 
 
 	// Set encoder zeros
-	initialize_odom();
+	initialize_odom(); // this also activates odom
 	lift.set_zero_position_all(0);
 	roller.set_zero_position(0);
 
@@ -110,21 +110,15 @@ void competition_initialize() {
 }
 
 void autonomous() {
-	if (autonIndex == -1){
-// 		// This slot is for testing functions for auton
-// 		leftMotors.move(127);
-// 		rightMotors.move(-127);
-// 		pros::delay(1000);
-// //		tempPosition = imu.get_rotation();
-// 		leftMotors.brake();
-// 		rightMotors.brake();
-	} else if (autonIndex == 0){
-		runFarsideAuto();
-	} else if (autonIndex == 1){
-		runSkillsAuto();
-	} else if (autonIndex == 2){
-		newSkills();
-	}
+	// if (autonIndex == -1){
+	// 	turnToPoint(24, 24, 99999);
+	// } else if (autonIndex == 0){
+	// 	runFarsideAuto();
+	// } else if (autonIndex == 1){
+	// 	runSkillsAuto();
+	// } else if (autonIndex == 2){
+	// 	newSkills();
+	// }
 }
 
 void opcontrol() {
@@ -179,8 +173,6 @@ void opcontrol() {
 			updateLift();
 			updateClaw();
 			updateRoller();
-			// Update robot control functions
-//			updateOdometry();
 		}
 		
 		pros::delay(20);                               // Run for 20 ms then update

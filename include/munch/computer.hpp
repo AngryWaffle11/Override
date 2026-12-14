@@ -5,6 +5,7 @@
 void lowerLift();
 void setLiftPos(short position);
 void updateHeading(float setPoint, int timeout, const char * comment = "No task specified", bool instantTimeout = false);
+void turnToPoint(float x, float y, int timeout, const char * comment = "No task specified", bool instantTimeout = false);
 void moveToPoint(float setx, float sety);
 void driveFor(float setpoint, int maxSpeed, int timeout, const char * comment = "No task specified", float addToExitRange = 0.0, bool instantTimeout = false);
 float controlLift(float setPoint);

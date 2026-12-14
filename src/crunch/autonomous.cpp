@@ -1,6 +1,7 @@
 #include "munch/vars.hpp"
 #include "munch/computer.hpp"
 
+/*
 void commentTerminal(const char * text){
     printf("// COMMENT\n");
     printf("// %s\n", text);
@@ -678,3 +679,4 @@ void natesAuto(){
 	leftMotors.brake();
 	rightMotors.brake();
 }
+    */

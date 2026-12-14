@@ -3,6 +3,7 @@
 #include "main.h" // IWYU pragma: keep
 #include "munch/screens.hpp"
 #include "munch/vars.hpp"
+#include <math.h>
 
 void enterTerminal(lv_event_t * e){
     state = TERMINAL;
@@ -47,12 +48,14 @@ void printMainScreen(){
         performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
     }
 
-    performanceData.bufferLine("LiftPosition: {}", lift.get_position());
+    double theta_target = atan2(17, -8) * 180/M_PI;
+
+    performanceData.bufferLine("Angle: {}", theta_target);
 
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: {}", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
     performanceData.bufferLine("Lift Temp: {}", lift.get_temperature());
-    performanceData.bufferLine("Claw Temp: {}", claw.get_temperature());
+//    performanceData.bufferLine("Claw Temp: {}", claw.get_temperature());
 
     // display all queued text
     performanceData.refresh_text();
