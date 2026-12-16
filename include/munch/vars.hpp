@@ -20,10 +20,15 @@
 #include "pros/rotation.hpp"
 
 // Global definitions
+struct Angle {
+    float radians; // scaled unwrapped theta in radians
+    float degrees; // scaled unwrapped theta in degrees
+    float wrapped; // wrapped heading in radians: [0, 2pi)
+};
 struct Position {
     float x;
     float y;
-    float theta;
+    Angle theta;
 };
 struct Pid_Tuning {
     float kp;
@@ -36,22 +41,23 @@ struct Pid_Tuning {
 inline pros::Controller master(CONTROLLER_MASTER);
 
 // Define the drivetrain motors
-inline pros::MotorGroup leftMotors({-1, -2, -3});
-inline pros::MotorGroup rightMotors({10, 9, 8});
+inline pros::MotorGroup leftMotors({-8, -9, -10});
+inline pros::MotorGroup rightMotors({5, 6, 7});
 // Define imu
 inline pros::Imu imu(13);
+inline const float IMU_SCALE = 1.01147; // scales the imu to correct drift
 // Define variables related to the drivetrain specs
 // TODO - change this to a real value later
 inline float trackWidth = 12;
 
 // Define subsystem motors
-inline pros::MotorGroup lift({4, -7});
-inline pros::Motor arm(14);
-inline pros::Motor roller(6);
+inline pros::MotorGroup lift({19, -20});
+inline pros::Motor arm(11);
+inline pros::Motor roller(18);
 
 // Define pneumatics
 inline pros::adi::Pneumatics claw('b', false);
-inline pros::adi::Pneumatics wrist('c', false);
+inline pros::adi::Pneumatics wrist('a', false);
 
 // Define Odometers
 inline pros::Rotation verticalPod(11);
@@ -62,7 +68,7 @@ inline pros::Distance clawProx(5);
 inline pros::Optical toggle(16);
 
 // Define 3 wire sensors
-inline pros::adi::Button liftLimit('a');
+inline pros::adi::Button liftLimit('c');
 
 // Define variables related to vision sensor
 inline short camCenterX = 135;
@@ -85,7 +91,9 @@ inline short updateDelay = 50; // this is how many milliseconds until next gui u
 
 // Define variables used for control tasks
 inline float liftPosition = 0;
+inline float armPosition = 0;
 inline short maxLiftSpeed = 127;
+inline short maxArmSpeed = 127;
 inline float liftPositions[] = {0, 300, 567, 836, 1064, 1437};
 inline short liftSpeed = 127; // controls the automated lift control speeds
 inline bool usingLift = false; // is active when the lift is resetting
@@ -102,10 +110,12 @@ inline bool enableSkillsMacro = false;
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
 inline bool SKILLS = false; // this is for macro based things that use skills
-inline short autonIndex = 0; // this is the index of the currently selected autonomous
+inline short autonIndex = -1; // this is the index of the currently selected autonomous
 
 // Temporary variables
 inline Pid_Tuning temporary = {4.0, 0.8, 0.22}; // used for active tuning
+inline double tempTheta = 0;
+inline double tempError = 0;
 
 // 4, 1, 0.33
 inline float currentthingi = 0;

@@ -90,7 +90,7 @@ void updateScreen(){
 
 // Print odometry data to the controller for ease of access
 void printController(){
-    master.print(0, 0, "Imu: %f", -imu.get_rotation());
+    master.print(0, 0, "Imu: %f", global.theta.wrapped*(180/M_PI));
     pros::delay(50);
     master.print(1, 0, "X: %f", xDistance);
 }

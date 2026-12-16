@@ -68,21 +68,19 @@ void updateLift(){
             loweringLift = true;
         }
         // Cotrol 2 bar
-        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
-            arm.move(127);
-        } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
-            arm.move(-127);
-        } else {
-            arm.brake();
+        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_X)){
+            armPosition = 750;
+        } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
+            armPosition = 0;
         }
     }
 }
 
 void updateClaw(){
-    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)){
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L1)){
         claw.toggle();
     }
-    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L2)){
         wrist.toggle();
     }
 }

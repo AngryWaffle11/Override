@@ -15,6 +15,23 @@
 const float WHEELCIRCUMFERENCE = 6.1742; // ! changed to 6.17422 from 6.1642 from the original 6.2832 based on tuning
 const float HORIZONTALENCODERDISTANCE = 5.37; // set h encoder distance from pivot point to 6 inches
 
+float scaleTheta(float theta){
+    return theta * IMU_SCALE;
+}
+
+float wrapTheta(float theta){
+    while (true){
+        if (theta < 0){
+            theta += 2*M_PI;
+        } else if (theta > 2*M_PI){
+            theta -= 2*M_PI;
+        } else {
+            break;
+        }
+    }
+    return theta;
+}
+
 // Odometry is updated in main using this function
 void updateOdometry(){
     // Define local variables used for odom
@@ -24,7 +41,7 @@ void updateOdometry(){
     static double prevPosH;
 
     // Get sensor values
-    float headingDeg = -imu.get_rotation(); // heading in degrees for brain screen
+    float headingDeg = scaleTheta(-imu.get_rotation()); // heading in degrees for brain screen
     float heading = headingDeg*(M_PI / 180); // heading in radians for calculations
     float verticalDist = verticalPod.get_position()/36000.0; // convert encoder units to turns
     float horizontalDist = horizontalPod.get_position()/36000.0; // convert encode units to turns
@@ -68,12 +85,15 @@ void updateOdometry(){
     }
 
     // Use average heading for more accuracy on high speed turns
-    double averageHeading = heading - (deltaTheta / 2.0);
+    double averageHeading = heading - (deltaTheta / 2.0) - M_PI/2;
+    // A quarter turn is added so that a heading of 0 is on the x axis
 
     // Translate to global cordinates
     global.x += local.x*cos(averageHeading) - local.y*sin(averageHeading);
     global.y += local.y*cos(averageHeading) + local.x*sin(averageHeading);
-    global.theta = heading; // use this for consistent heading throughout all code
+    global.theta.radians = heading; // use this for consistent heading throughout all code
+    global.theta.degrees = headingDeg;
+    global.theta.wrapped = wrapTheta(heading);
 
     // Delay to let robot refresh
     pros::delay(10);

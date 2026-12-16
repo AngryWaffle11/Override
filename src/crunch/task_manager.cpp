@@ -20,6 +20,19 @@ int lift_controller(){
     return 0;
 }
 
+int arm_controller(){
+    while (false){ // loop is active all the time
+        // 0, 750, 1164, 2000
+        // Get pid output
+        float output = controlArm(armPosition);
+        // Set motor power
+        arm.move(output);
+
+        pros::delay(20);
+    }
+    return 0;
+}
+
 // This controls the roller when the modular pull toggles are on
 int toggle_controller(){
     // Only activate while running skills

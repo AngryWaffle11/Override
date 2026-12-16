@@ -41,16 +41,14 @@ void printMainScreen(){
     performanceData.bufferLine("Odometry Data:");
     performanceData.bufferLine("X: {}", global.x);
     performanceData.bufferLine("Y: {}", global.y);
-    performanceData.bufferLine("Heading: {}", global.theta);
+    performanceData.bufferLine("Heading: {}", global.theta.wrapped*(180/M_PI));
     if (autonIndex >= 0 && autonIndex < sizeof(autonNames)){
         performanceData.bufferLine("Current Autonomous: {}", autonNames[autonIndex]);
     } else {
         performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
     }
 
-    double theta_target = atan2(17, -8) * 180/M_PI;
-
-    performanceData.bufferLine("Angle: {}", theta_target);
+    performanceData.bufferLine("Angle: {:.2f}", arm.get_position());
 
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: {}", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);

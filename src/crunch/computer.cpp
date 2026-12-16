@@ -205,8 +205,7 @@ int turnToPointCounts = 0;
 void turnToPoint(float x, float y, int timeout, const char * comment, bool instantTimeout){
     printf("    turnToPoint %i // %s \n", turnToPointCounts, comment);
     // Declare local variables
-    float heading;
-    float prevHeading=0, error =0, prevError =0, derivative =0, integral =0, output;
+    float error =0, prevError =0, derivative =0, integral =0, output;
     const float INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
     const float INTEGRAL_RANGE = 5.0; // this is max error to where integral can kick in
     const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
@@ -218,13 +217,22 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
     short zero_time; // stores the time for end condition
     bool timing = false; // leave this be
 
+
+
     // This is the start of the loop
     while (run_time <= timeout){
-        // Get the heading the robot needs to turn to
+        // Get the heading the robot needs to turn to in radians
         double pointTheta = atan2(y - global.y, x - global.x); // translate robot to (0,0)
-        double currentHeading = global.theta; // get odometry heading
-
-        error = (pointTheta - currentHeading) * 180/M_PI; // convert error to degrees to use the same pid tuning as heading
+        tempTheta = pointTheta * (180/M_PI);
+        // This wraps pointTheta so that it is within [0, 2pi)
+        if (pointTheta < 0){ // if pointTheta is negative
+            pointTheta = (2*M_PI) + pointTheta;
+        }
+        double currentHeading = global.theta.wrapped; // get odometry heading
+        
+        // Calculate pid
+        error = atan2(sin(pointTheta - currentHeading), cos(pointTheta - currentHeading)) * (180/M_PI); // convert to degrees
+        tempError = error;
         derivative = -imu.get_gyro_rate().z; // get velocity of imu
         if (fabs(error) < INTEGRAL_RANGE){
             if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
@@ -233,13 +241,111 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
         }
         // Clamp to prevent an extremely large integral wind up.
         integral = clamp(integral, INTEGRAL_CAP);
-
-        float output = error * headingPid.kp + integral * headingPid.ki + derivative * headingPid.kd;
+        float output = error * 1.75 + integral * 0 + derivative * 0;
 
         // This is the deadband of output power
         if (fabs(error)< 0.5){
             output = 0;
         }
+
+        // Set motor voltage
+        leftMotors.move(-output);
+        rightMotors.move(output);
+
+        // Check end condition
+        if (END_CONDITION) {
+            if (fabs(error) < EXIT_RANGE) {
+                // Exit immediately if instantTimeout is enabled
+                if (instantTimeout) {
+                    leftMotors.brake();
+                    rightMotors.brake();
+                    break;
+                }
+
+                // Start timer on the first loop inside EXIT_RANGE
+                if (zero_time == 0) {
+                    zero_time = run_time;
+                }
+
+                // Check if it has stayed in range long enough
+                if (run_time - zero_time >= EARLY_EXIT_TIME) {
+                    leftMotors.brake();
+                    rightMotors.brake();
+                    printf("!!!! Robot successfully ended within exit range!\n");
+                    break;
+                }
+            } else {
+                // Reset timer if the robot overshoots or leaves EXIT_RANGE
+                zero_time = 0;
+            }
+        } 
+        pros::delay(20); // delay to save resources
+    }
+}
+
+int moveToPointCounts = 0;
+// Turn and move towards the point
+void moveToPoint(float x, float y, int timeout, const char * comment, bool instantTimeout){
+    printf("    moveToPoint %i // %s \n", moveToPointCounts, comment);
+    // Declare local variables
+    float prevHeading=0, error =0, prevError =0, derivative =0, integral =0, output;
+    const float ANGULAR_INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
+    const float ANGULAR_INTEGRAL_RANGE = 5.0; // this is max error to where integral can kick in
+    const float LINEAR_INTEGRAL_CAP = 25/headingPid.ki;
+    const float LINEAR_INTEGRAL_RANGE = 5.0;
+    const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
+    const bool END_CONDITION = true; // This allows the function to end via end condition
+    const float EXIT_RANGE = 0.7; // This is the range of error +- that the control loop will end
+    const short EARLY_EXIT_TIME = 200; // this is how many ms the robot will wait to settle
+    short run_time = 0; // counts for the function timeout
+    short zero_time; // stores the time for end condition
+    bool timing = false; // leave this be
+
+    // This is the start of the loop
+    while (run_time <= timeout){
+        // Get the heading the robot needs to turn to in radians
+        double pointTheta = atan2(y - global.y, x - global.x); // translate robot to (0,0)
+        // This wraps pointTheta so that it is within [0, 2pi)
+        if (pointTheta < 0){ // if pointTheta is negative
+            pointTheta = (2*M_PI) + pointTheta;
+        }
+        double currentHeading = global.theta.wrapped; // get odometry heading
+
+        // Calculate angular pid
+        error = atan2(sin(pointTheta - currentHeading), cos(pointTheta - currentHeading)) * (180/M_PI); // convert to degrees
+        derivative = -imu.get_gyro_rate().z; // get velocity of imu
+        if (fabs(error) < ANGULAR_INTEGRAL_RANGE){
+            integral += error;
+        }
+        // Clamp to prevent an extremely large integral wind up.
+        integral = clamp(integral, ANGULAR_INTEGRAL_CAP);
+        float angularOutput = error * 2 + integral * 0 + derivative * 0;
+        // This is the deadband of output power
+        if (fabs(error)< 0.5){
+            angularOutput = 0;
+        }
+
+        // Get linear distance that needs to be traveled
+        float b = (y-global.y);
+        float c = (x-global.x);
+
+        // Calculate linear pid
+        error = sqrt(b*b + c*c); // pythagoras therom
+        derivative = error - prevError; // get negative velocity
+        if (fabs(error) < LINEAR_INTEGRAL_RANGE){
+            integral += error;
+        }
+        // Clamp to prevent an extremely large integral wind up.
+        integral = clamp(integral, LINEAR_INTEGRAL_CAP);
+        // Calculate linear output
+        float linearOutput = error * linearPid.kp + integral * linearPid.ki + derivative * linearPid.kd;
+        if (derivative > 0){ // if velocity reverses
+            linearOutput = linearOutput*-1;
+        }
+
+        // Set motor voltage
+        leftMotors.move(linearOutput - angularOutput);
+        rightMotors.move(linearOutput + angularOutput);
 
         // Check end condition
         if (END_CONDITION) {
@@ -362,113 +468,113 @@ void driveFor(float setpoint, int maxSpeed, int timeout, const char * comment, f
     rightMotors.brake();
 }
 
-// Calculate turning curve using pure pursuit
-float calculateCurve1(float setx, float sety){
-    static const int LOOK_AHEAD_DISTANCE = 10; // look ahead distance is 10 inches
+// // Calculate turning curve using pure pursuit
+// float calculateCurve1(float setx, float sety){
+//     static const int LOOK_AHEAD_DISTANCE = 10; // look ahead distance is 10 inches
 
-    // Get path slope and angle
-    float mPath = (sety-global.y)/(setx-global.x); // slope form equation
-    float pathTheta = atan(mPath); // inverse tangent of slope gets angle
+//     // Get path slope and angle
+//     float mPath = (sety-global.y)/(setx-global.x); // slope form equation
+//     float pathTheta = atan(mPath); // inverse tangent of slope gets angle
 
-    // Find the angle of the line perpendicular to the robot's line
-    float mInverseRobot = -1/tan(global.theta);
-    float inverseRobotLine = atan(mInverseRobot);
+//     // Find the angle of the line perpendicular to the robot's line
+//     float mInverseRobot = -1/tan(global.theta.radians);
+//     float inverseRobotLine = atan(mInverseRobot);
 
-    // Find horizontal distance to path
-    float Lx = fabs(cos(pathTheta - inverseRobotLine) * LOOK_AHEAD_DISTANCE);
+//     // Find horizontal distance to path
+//     float Lx = fabs(cos(pathTheta - inverseRobotLine) * LOOK_AHEAD_DISTANCE);
 
-    // Figure out what side of the path the robot is on
-    short side = sgn(sin(global.theta) * (setx - global.x) - cos(global.theta) * (sety - global.y));
+//     // Figure out what side of the path the robot is on
+//     short side = sgn(sin(global.theta.raw) * (setx - global.x) - cos(global.theta.raw) * (sety - global.y));
 
-    // Find curvature
-    float k = (2 * Lx) / (LOOK_AHEAD_DISTANCE * LOOK_AHEAD_DISTANCE) * side;
+//     // Find curvature
+//     float k = (2 * Lx) / (LOOK_AHEAD_DISTANCE * LOOK_AHEAD_DISTANCE) * side;
 
-    // Return the curvature to be used in motion functions
-    return k;
-}
+//     // Return the curvature to be used in motion functions
+//     return k;
+// }
 
-float calculateCurve(float setx, float sety) {
-    // 1. Translate point relative to the robot's position
-    float dx = setx - global.x;
-    float dy = sety - global.y;
+// float calculateCurve(float setx, float sety) {
+//     // 1. Translate point relative to the robot's position
+//     float dx = setx - global.x;
+//     float dy = sety - global.y;
 
-    // 2. Rotate into the robot's local coordinate frame
-    float localX =  dx * cos(-global.theta) - dy * sin(-global.theta);
-    float localY =  dx * sin(-global.theta) + dy * cos(-global.theta);
+//     // 2. Rotate into the robot's local coordinate frame
+//     float localX =  dx * cos(-global.theta.raw) - dy * sin(-global.theta.raw);
+//     float localY =  dx * sin(-global.theta.raw) + dy * cos(-global.theta.raw);
 
-    // 3. Distance to the target point acts as our dynamic lookahead distance
-    float distance = sqrt(dx * dx + dy * dy);
-    if (distance <= 0.001f) return 0.0f;
+//     // 3. Distance to the target point acts as our dynamic lookahead distance
+//     float distance = sqrt(dx * dx + dy * dy);
+//     if (distance <= 0.001f) return 0.0f;
 
-    // 4. Calculate curvature using the actual distance to the target
-    float lSquared = distance * distance;
-    float curvature = (2.0f * localY) / lSquared;
+//     // 4. Calculate curvature using the actual distance to the target
+//     float lSquared = distance * distance;
+//     float curvature = (2.0f * localY) / lSquared;
 
-    return curvature;
-}
+//     return curvature;
+// }
 
-// Standard drive to a with linear pid using a linear equation
-void moveToPoint(float setx, float sety){
-    float prevError=0, integral = 0, sign = 1;
-    const float INTEGRAL_RANGE = 5;
-    const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
-    const int EXIT_RANGE = 3;
-    const bool EXIT_CONDITION = true; // this allows the loop to end when at the point
-    const short REFRESH_DELAY = 20; // refreshes every 20ms
+// // Standard drive to a with linear pid using a linear equation
+// void moveToPoint(float setx, float sety){
+//     float prevError=0, integral = 0, sign = 1;
+//     const float INTEGRAL_RANGE = 5;
+//     const float INTEGRAL_CAP = 25/linearPid.ki; // this prevents integral windup
+//     const int EXIT_RANGE = 3;
+//     const bool EXIT_CONDITION = true; // this allows the loop to end when at the point
+//     const short REFRESH_DELAY = 20; // refreshes every 20ms
 
-    // Scales slew to refresh delay
-    float slew = linearPid.slew * (REFRESH_DELAY/1000.0); // slew is in v/sec
-    float slewed = 0; // holds the max voltage as per acceleration
+//     // Scales slew to refresh delay
+//     float slew = linearPid.slew * (REFRESH_DELAY/1000.0); // slew is in v/sec
+//     float slewed = 0; // holds the max voltage as per acceleration
 
-    while (true){
-        // Find linear distance to point
-        float distance = sqrt((setx-global.x)*(setx-global.x) + (sety-global.y)*(sety-global.y));
+//     while (true){
+//         // Find linear distance to point
+//         float distance = sqrt((setx-global.x)*(setx-global.x) + (sety-global.y)*(sety-global.y));
 
-        // Find error: setpoint is for distance to be 0 so is equal to distance - 0
-        float error = distance;
-        // Find derivative
-        float derivative = error - prevError;
-        // Get previous error
-        prevError = error;
-        // Find integral
-        if (fabs(error) < INTEGRAL_RANGE){
-            integral += error;
-        }
-        // clamp to prevent an extremely large integral wind up.
-        integral = clamp(integral, INTEGRAL_CAP);
-        // Perform main linear calculation for output
-        float linearOutput = linearPid.kp * error + linearPid.ki * integral + linearPid.kd * derivative;
-        slewed += slew;
-        // Clamp linear output to the max motor voltage of 127
-        linearOutput = clamp(linearOutput, slewed);
-        linearOutput = clamp(linearOutput, 127);
+//         // Find error: setpoint is for distance to be 0 so is equal to distance - 0
+//         float error = distance;
+//         // Find derivative
+//         float derivative = error - prevError;
+//         // Get previous error
+//         prevError = error;
+//         // Find integral
+//         if (fabs(error) < INTEGRAL_RANGE){
+//             integral += error;
+//         }
+//         // clamp to prevent an extremely large integral wind up.
+//         integral = clamp(integral, INTEGRAL_CAP);
+//         // Perform main linear calculation for output
+//         float linearOutput = linearPid.kp * error + linearPid.ki * integral + linearPid.kd * derivative;
+//         slewed += slew;
+//         // Clamp linear output to the max motor voltage of 127
+//         linearOutput = clamp(linearOutput, slewed);
+//         linearOutput = clamp(linearOutput, 127);
 
-        // Get angular output
-        float k = calculateCurve(setx, sety);
-        float angularOutput = 127 - (127 * ((2 - trackWidth * k)/2));
-        if (k == 0) angularOutput = 0;
+//         // Get angular output
+//         float k = calculateCurve(setx, sety);
+//         float angularOutput = 127 - (127 * ((2 - trackWidth * k)/2));
+//         if (k == 0) angularOutput = 0;
 
-        angularOutput = clamp(angularOutput, 127);
+//         angularOutput = clamp(angularOutput, 127);
 
-        // Initiate motor movement
-        leftMotors.move(linearOutput - angularOutput);
-        rightMotors.move(linearOutput + angularOutput);
+//         // Initiate motor movement
+//         leftMotors.move(linearOutput - angularOutput);
+//         rightMotors.move(linearOutput + angularOutput);
 
-        // Check proximity to the point for end condition
-        if (EXIT_CONDITION){
-            if (fabs(error) < EXIT_RANGE){
-                pros::delay(0);
-                if (fabs(error) < EXIT_RANGE){
-                    // Stop when close to the error
-                    leftMotors.brake();
-                    rightMotors.brake();
-                    break;
-                }
-            }
-        }
-        pros::delay(REFRESH_DELAY);
-    }
-}
+//         // Check proximity to the point for end condition
+//         if (EXIT_CONDITION){
+//             if (fabs(error) < EXIT_RANGE){
+//                 pros::delay(0);
+//                 if (fabs(error) < EXIT_RANGE){
+//                     // Stop when close to the error
+//                     leftMotors.brake();
+//                     rightMotors.brake();
+//                     break;
+//                 }
+//             }
+//         }
+//         pros::delay(REFRESH_DELAY);
+//     }
+// }
 
 // This is the pid tuning for the lift
 Pid_Tuning liftTuning = {1.0, 0.0, 0.0};
@@ -498,6 +604,36 @@ float controlLift(float setPoint){
 
     float output = liftTuning.kp*error + liftTuning.ki*integral + liftTuning.kd*derivative;
     return clamp(output, maxLiftSpeed); // This is used in task_manager
+}
+
+// This is the pid tuning for the lift
+Pid_Tuning armTuning = {1.0, 0.0, 0.0};
+// This controls the lift position in a task
+float controlArm(float setPoint){
+    // Declare local variables
+    float error, prevError, derivative, integral;
+    const float INTEGRAL_CAP = 25/armTuning.ki; // this prevents integral windup
+    const int INTEGRAL_RANGE = 100; // this is the error range that integral kicks in
+    const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
+
+    // This is the raw distance the lift needs to travel
+    error = setPoint - lift.get_position();
+    derivative = error - prevError;
+    // Get integral
+    if (fabs(error) < INTEGRAL_RANGE){
+        if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
+            integral += error;
+        }
+    }
+    // Clamp to prevent an extremely large integral wind up.
+    integral = clamp(integral, INTEGRAL_CAP);
+    // zero integral when it crosses 0;
+    if (fabs(error) < 0.05){
+        integral = 0;
+    }
+
+    float output = armTuning.kp*error + armTuning.ki*integral + armTuning.kd*derivative;
+    return clamp(output, maxArmSpeed); // This is used in task_manager
 }
 
 // This is the pid tuning for the toggles

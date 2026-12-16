@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Main",
+    "project_name": "Blue",
     "target": "v5",
     "templates": {
       "kernel": {
@@ -594,7 +594,7 @@
     "upload_options": {
       "description": "main code for use in competition",
       "icon": "alien",
-      "slot": 1
+      "slot": 2
     },
     "use_early_access": false
   }

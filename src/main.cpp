@@ -73,7 +73,7 @@ void initialize() {
 
 
 	// Set encoder zeros
-	initialize_odom(); // this also activates odom
+//	initialize_odom(); // this also activates odom
 	lift.set_zero_position_all(0);
 	roller.set_zero_position(0);
 
@@ -84,7 +84,7 @@ void initialize() {
 	clawCam.set_color(blue_pin);
 
 	// Start task manager
-	start_task_manager();
+//	start_task_manager();
 }
 
 void disabled() {
@@ -110,9 +110,12 @@ void competition_initialize() {
 }
 
 void autonomous() {
-	// if (autonIndex == -1){
-	// 	turnToPoint(24, 24, 99999);
-	// } else if (autonIndex == 0){
+	 if (autonIndex == -1){
+		global.x = 0;
+		global.y = 0;
+	 	turnToPoint(24, -24, 1000);
+		moveToPoint(24, -24, 3000);
+	 } //else if (autonIndex == 0){
 	// 	runFarsideAuto();
 	// } else if (autonIndex == 1){
 	// 	runSkillsAuto();
