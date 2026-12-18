@@ -30,7 +30,7 @@ void updateDrivetrain(int rotation, int lateral){
 bool loweringLift = false, lowerLiftFlag = false;
 void updateLift(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)){
-        lowerLiftFlag = true;
+//        lowerLiftFlag = true;
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){ // Raise lift
         usingLift = true;
         lift.move(127);
@@ -42,7 +42,11 @@ void updateLift(){
         } else {
             lift.move(-100);
         }
-    } else if (usingLift){
+    } else if (lift.get_position() < 300){ // if the lift is below a certian height
+        // Pass controls to macro if nothing is pressed
+        usingLift = false;
+        liftPosition = 225; // loader height
+    } else{
         // Stop lift if nothing is pressed
         if (!loweringLift){
             lift.brake();
@@ -52,6 +56,13 @@ void updateLift(){
             lift.brake();
             loweringLift = false;
         }
+    }
+
+    // Cotrol 2 bar
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)){
+        armHeight = !armHeight;
+    } else if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)){
+        armSide = !armSide;
     }
 
     if (lowerLiftFlag){
@@ -66,12 +77,6 @@ void updateLift(){
         } else {
             lift.move(-127);
             loweringLift = true;
-        }
-        // Cotrol 2 bar
-        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_X)){
-            armPosition = 750;
-        } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
-            armPosition = 0;
         }
     }
 }
@@ -102,19 +107,19 @@ void updateClaw(){
 // }
 
 void updateRoller(){
-    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
-        if (SKILLS){
-            togglePosition = -700;
-        } else {
-            roller.move(55);
-        }
-    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
-        roller.move(-55);
-    } else {
-        if (SKILLS){
-            togglePosition = -515;
-        } else {
-            roller.brake();
-        }
-    }
+    // if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
+    //     if (SKILLS){
+    //         togglePosition = -700;
+    //     } else {
+    //         roller.move(55);
+    //     }
+    // } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
+    //     roller.move(-55);
+    // } else {
+    //     if (SKILLS){
+    //         togglePosition = -515;
+    //     } else {
+    //         roller.brake();
+    //     }
+    // }
 }

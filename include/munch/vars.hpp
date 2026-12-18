@@ -41,8 +41,10 @@ struct Pid_Tuning {
 inline pros::Controller master(CONTROLLER_MASTER);
 
 // Define the drivetrain motors
-inline pros::MotorGroup leftMotors({-8, -9, -10});
-inline pros::MotorGroup rightMotors({5, 6, 7});
+// inline pros::MotorGroup leftMotors({-8, -9, -10});
+// inline pros::MotorGroup rightMotors({5, 6, 7});
+inline pros::MotorGroup leftMotors({-1, -2, -3});
+inline pros::MotorGroup rightMotors({10, 9, 8});
 // Define imu
 inline pros::Imu imu(13);
 inline const float IMU_SCALE = 1.01147; // scales the imu to correct drift
@@ -61,14 +63,15 @@ inline pros::adi::Pneumatics wrist('a', false);
 
 // Define Odometers
 inline pros::Rotation verticalPod(11);
-inline pros::Rotation horizontalPod(-20);
+inline pros::Rotation horizontalPod(20);
 
 // Define v5 sensors
 inline pros::Distance clawProx(5);
 inline pros::Optical toggle(16);
 
 // Define 3 wire sensors
-inline pros::adi::Button liftLimit('c');
+inline pros::ADIPotentiometer armPot('c');
+inline pros::adi::Button liftLimit('d');
 
 // Define variables related to vision sensor
 inline short camCenterX = 135;
@@ -81,6 +84,8 @@ inline pros::aivision_code_s blue_yellow(3, 1);
 
 // Define globals used in odometry
 inline Position global = {0, 0, 0};
+inline Position clawLocal = {6.5, 0, 0}; // claw offset in the robot's local frame
+inline Position rearLocal = {0, 0, 0}; // rear claw offset in the robot's local frame
 inline double xDistance;
 
 // Define colors used for the gui
@@ -90,6 +95,8 @@ inline lv_color_t IRON = lv_color_hex(0x48494B);
 inline short updateDelay = 50; // this is how many milliseconds until next gui update
 
 // Define variables used for control tasks
+inline bool armHeight = 0, armSide = 0; // used in task manager for arm and wrist control
+inline bool armControllerActive = true;
 inline float liftPosition = 0;
 inline float armPosition = 0;
 inline short maxLiftSpeed = 127;
@@ -120,3 +127,4 @@ inline double tempError = 0;
 // 4, 1, 0.33
 inline float currentthingi = 0;
 inline float moretemp = 0;
+inline float temperror = 0;

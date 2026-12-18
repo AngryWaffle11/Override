@@ -12,5 +12,4 @@ void driveFor(float setpoint, int maxSpeed, int timeout, const char * comment = 
 float controlLift(float setPoint);
 float controlArm(float setPoint);
 float controlRoller(float setPoint);
-int controlAngularVelocity();
 float updateVisionGuidance(float setPoint);

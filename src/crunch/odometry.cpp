@@ -32,10 +32,19 @@ float wrapTheta(float theta){
     return theta;
 }
 
+// This is the local offset that the robot tracks from.
+Position trackingCenter = {0, 0, 0};
+
+void changeTrackingCenter(Position newCenter){
+    // This changes the tracking center of the robot to a new point
+    trackingCenter = newCenter;
+}
+
 // Odometry is updated in main using this function
 void updateOdometry(){
     // Define local variables used for odom
-    Position local;
+    Position local = {0, 0, 0};
+    static Position pivotGlobal = {0, 0, 0};
     static double prevHeading;
     static double prevPosV;
     static double prevPosH;
@@ -60,12 +69,12 @@ void updateOdometry(){
     // Use linear method if deltaTheta is 0
     if (fabs(deltaTheta) < 0.00001){
         // Get sideways movement: distance - arc caused by rotation
-        local.y = deltasv;
+        local.x = deltasv;
         // Get forwards movement
-        local.x = deltash;
+        local.y = deltash;
     }
     // Use arc method if deltaTheta is anything other than 0
-    else if (true) {
+    else {
         // Get radius
         float radius_v = deltasv/deltaTheta;
         // Get from forwards movement
@@ -80,17 +89,21 @@ void updateOdometry(){
     //    local.y += radius*sin(deltaTheta);
         // ! new local calculations using chord aproximations
         double chordScale = 2.0 * sin(deltaTheta/2.0);
-        local.x = chordScale * radius_h;
-        local.y = chordScale * radius_v;
+        local.x = chordScale * radius_v;
+        local.y = chordScale * radius_h;
     }
 
     // Use average heading for more accuracy on high speed turns
-    double averageHeading = heading - (deltaTheta / 2.0) - M_PI/2;
-    // A quarter turn is added so that a heading of 0 is on the x axis
+    double averageHeading = heading - (deltaTheta / 2.0);
+
+
+    // Add the local offset of the tracking cneter to the local position
+    pivotGlobal.x += local.x*cos(averageHeading) - local.y*sin(averageHeading);
+    pivotGlobal.y += local.x*sin(averageHeading) + local.y*cos(averageHeading);
 
     // Translate to global cordinates
-    global.x += local.x*cos(averageHeading) - local.y*sin(averageHeading);
-    global.y += local.y*cos(averageHeading) + local.x*sin(averageHeading);
+    global.x = pivotGlobal.x + (trackingCenter.x*cos(averageHeading) - trackingCenter.y*sin(averageHeading));
+    global.y = pivotGlobal.y + (trackingCenter.y*cos(averageHeading) + trackingCenter.x*sin(averageHeading));
     global.theta.radians = heading; // use this for consistent heading throughout all code
     global.theta.degrees = headingDeg;
     global.theta.wrapped = wrapTheta(heading);
@@ -100,6 +113,7 @@ void updateOdometry(){
 }
 
 int runOdom(){
+    trackingCenter = clawLocal; // set tracking center to front claw position  
     while (true){
         updateOdometry();
     }

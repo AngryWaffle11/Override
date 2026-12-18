@@ -73,7 +73,7 @@ void initialize() {
 
 
 	// Set encoder zeros
-//	initialize_odom(); // this also activates odom
+	initialize_odom(); // this also activates odom
 	lift.set_zero_position_all(0);
 	roller.set_zero_position(0);
 
@@ -84,7 +84,7 @@ void initialize() {
 	clawCam.set_color(blue_pin);
 
 	// Start task manager
-//	start_task_manager();
+	start_task_manager();
 }
 
 void disabled() {
@@ -161,9 +161,6 @@ void opcontrol() {
 	// Yeild control to the driver
 	driverControl = true;
 	usingLift = true;
-
-	// this activates angular velocity pid and rotation
-	pros::Task CONTROL_ANGULAR_VELOCITY(controlAngularVelocity);
 
 	// All operator controls go here
 	while (true) {

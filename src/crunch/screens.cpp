@@ -48,7 +48,9 @@ void printMainScreen(){
         performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
     }
 
-    performanceData.bufferLine("Angle: {:.2f}", arm.get_position());
+        int armPositionIndex[2][2] = {{0, 750}, {2000, 1164}};
+        armPosition = armPositionIndex[armSide][armHeight];
+    performanceData.bufferLine("Angle: {}", armPot.get_value());
 
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: {}", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);
