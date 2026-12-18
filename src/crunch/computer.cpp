@@ -24,10 +24,11 @@ float clamp(auto value, auto max_value){
 
 void lowerLift(){
     usingLift = true;
-    liftPosition = 0;
+    liftPosition = -100;
     for(int run_time = 0; run_time >= 500; run_time+=20){
         // Lower lift fully with one press
         if (liftLimit.get_value()==1){
+            pros::delay(100);
             lift.brake();
             lift.set_zero_position_all(0);
             usingLift = false;

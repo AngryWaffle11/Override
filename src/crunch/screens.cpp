@@ -86,8 +86,8 @@ void printTerminal(){
 
 void selectNextAuton(lv_event_t * e){
     autonIndex++;
-    // There are only 2 auton routes atm
-    if (autonIndex > 1){
+    // There are only 3 auton routes atm
+    if (autonIndex > 2){
         autonIndex = 0;
     }
 }
