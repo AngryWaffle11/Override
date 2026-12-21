@@ -48,9 +48,8 @@ void printMainScreen(){
         performanceData.bufferLine("|| ! Testing Auto Selected ! ||");
     }
 
-        int armPositionIndex[2][2] = {{0, 750}, {2000, 1164}};
-        armPosition = armPositionIndex[armSide][armHeight];
-    performanceData.bufferLine("Angle: {}", armPot.get_value());
+    performanceData.bufferLine("raw imu rotation: {:.3f}", imu.get_rotation()*IMU_SCALE);
+    performanceData.bufferLine("Claw proximity distance: {}", clawProx.get_distance());
 
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: {}", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);

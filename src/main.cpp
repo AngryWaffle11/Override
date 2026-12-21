@@ -9,6 +9,7 @@
 #include "munch/task_manager.hpp"
 #include "pros/abstract_motor.hpp"
 #include "pros/misc.h"
+#include "pros/motors.h"
 
 using namespace pros;
 
@@ -70,10 +71,14 @@ void initialize() {
 	// Calibrate imu
 	imu.reset(true);
 	imu.set_pitch(0);
+	// Rumble to let driver know robot can be used
+	master.rumble("..-");
 
 
 	// Set encoder zeros
 	initialize_odom(); // this also activates odom
+	leftMotors.set_brake_mode(E_MOTOR_BRAKE_BRAKE);
+	rightMotors.set_brake_mode(E_MOTOR_BRAKE_BRAKE);
 	lift.set_zero_position_all(0);
 	roller.set_zero_position(0);
 
@@ -111,10 +116,13 @@ void competition_initialize() {
 
 void autonomous() {
 	 if (autonIndex == -1){
-		global.x = 0;
-		global.y = 0;
-	 	turnToPoint(24, -24, 1000);
-		moveToPoint(24, -24, 3000);
+		setPosition(0, 0, global.theta.average);
+		turnToPoint(0, 24, 1000);
+		liftPosition = 220; // loader height
+		openClaw = true;
+		moveToPoint(1, 23.5, 60, 10000);
+		pros::delay(999999999);
+	 	turnToPoint(24, -23.5, 1000);
 	 } //else if (autonIndex == 0){
 	// 	runFarsideAuto();
 	// } else if (autonIndex == 1){

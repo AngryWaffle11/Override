@@ -1,4 +1,5 @@
 #include "munch/vars.hpp"
+#include "munch/odometry.hpp"
 #include <cmath>
 
 // Signnum function returns positive or negative one depending on the sign of the value
@@ -45,14 +46,14 @@ void setLiftPos(short position){
     liftPosition = liftPositions[position - 1];
 }
 
-// TODO: Make tilt correction. target pos is -1.3
-
-//TODO: Make claw auto lift
-
 // Angular pid tuning
 Pid_Tuning headingPid{4.0, 0.8, 0.22}; //old: {4.0, 0.3, 7.0};
+// Pid tuning for turning to a point
+Pid_Tuning pointTurnTuning{1.75, 0.3, 0.3};
+// Pid tuning for turning to a point while in motion
+Pid_Tuning moveTurnTuning{1.0, 0.0, 0.0};
 // Linear pid tuning
-Pid_Tuning linearPid{12.0, 0.3, 6.0}; // old: {12.0, 0.15, 5.6}
+Pid_Tuning linearPid{10.0, 0.3, 6.0}; // old: {12.0, 0.15, 5.6}
 // Vision pid tuning
 Pid_Tuning visionTuning{2.0, 0.0, 0.0};
 
@@ -233,7 +234,7 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
         // Calculate pid
         error = atan2(sin(pointTheta - currentHeading), cos(pointTheta - currentHeading)) * (180/M_PI); // convert to degrees
         tempError = error;
-        derivative = -imu.get_gyro_rate().z; // get velocity of imu
+        derivative = imu.get_gyro_rate().z; // get velocity of imu
         if (fabs(error) < INTEGRAL_RANGE){
             if (fabs(derivative) < DERIVATIVE_INTEGRAL_RANGE){
                 integral += error;
@@ -241,7 +242,7 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
         }
         // Clamp to prevent an extremely large integral wind up.
         integral = clamp(integral, INTEGRAL_CAP);
-        float output = error * 1.75 + integral * 0 + derivative * 0;
+        float output = error * pointTurnTuning.kp + integral * pointTurnTuning.ki + derivative * pointTurnTuning.kd;
 
         // This is the deadband of output power
         if (fabs(error)< 0.5){
@@ -292,13 +293,13 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
 
 int moveToPointCounts = 0;
 // Turn and move towards the point
-void moveToPoint(float x, float y, int timeout, const char * comment, bool instantTimeout){
+void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comment, bool instantTimeout){
     printf("    moveToPoint %i // %s \n", moveToPointCounts, comment);
     // Declare local variables
     float prevHeading=0, error =0, prevError =0, derivative =0, integral =0, output;
     const float ANGULAR_INTEGRAL_CAP = 25/headingPid.ki; // this prevents integral windup
     const float ANGULAR_INTEGRAL_RANGE = 5.0; // this is max error to where integral can kick in
-    const float LINEAR_INTEGRAL_CAP = 25/headingPid.ki;
+    const float LINEAR_INTEGRAL_CAP = 25/linearPid.ki;
     const float LINEAR_INTEGRAL_RANGE = 5.0;
     const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
     const bool END_CONDITION = true; // This allows the function to end via end condition
@@ -307,6 +308,14 @@ void moveToPoint(float x, float y, int timeout, const char * comment, bool insta
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition
     bool timing = false; // leave this be
+
+    // Get both legs of the triangle
+    float a = (y-global.y);
+    float b = (x-global.x);
+
+    // Get the distance that needs to be traveled with pythagoras therom
+    double setPoint = sqrt(a*a + b*b); // #pythagoras therom
+    double encoderZero = getDriveDistance(); // gets drive distance in inches
 
     // This is the start of the loop
     while (run_time <= timeout){
@@ -326,21 +335,19 @@ void moveToPoint(float x, float y, int timeout, const char * comment, bool insta
         }
         // Clamp to prevent an extremely large integral wind up.
         integral = clamp(integral, ANGULAR_INTEGRAL_CAP);
-        float angularOutput = error * 2 + integral * 0 + derivative * 0;
+        float angularOutput = error * moveTurnTuning.kp + integral * moveTurnTuning.ki + derivative * moveTurnTuning.kd;
         // This is the deadband of output power
         if (fabs(error)< 0.5){
             angularOutput = 0;
         }
 
-        // Get linear distance that needs to be traveled
-        float a = (y-global.y);
-        float b = (x-global.x);
+        // Get linear distance with wheel encoders
+        double distance = getDriveDistance() - encoderZero;
 
         // Calculate linear pid
-        error = sqrt(a*a + b*b); // pythagoras therom
-        temperror = error;
+        error = setPoint - distance;
         derivative = error - prevError; // get negative velocity
-        prevError = error;
+        prevError = error; // store prev error
         if (fabs(error) < LINEAR_INTEGRAL_RANGE){
             integral += error;
         }
@@ -348,12 +355,15 @@ void moveToPoint(float x, float y, int timeout, const char * comment, bool insta
         integral = clamp(integral, LINEAR_INTEGRAL_CAP);
         // Calculate linear output
         float linearOutput = error * linearPid.kp + integral * linearPid.ki + derivative * linearPid.kd;
-        float maxTurn = 127;
-        if (error < 5){
-            maxTurn = 127 * (error/5);
+        float maxTurn = maxSpeed;
+        if (fabs(error) < 1.5){
+            maxTurn = 0; // cut turning power when close to target
+        } else if (fabs(error) < 5){
+            // Proportionately reduce turn power when approaching to target
+            maxTurn = 127 * (fabs(error)/5);
         }
-        clamp(linearOutput, 127);
-        clamp(angularOutput, maxTurn);
+        linearOutput = clamp(linearOutput, maxSpeed);
+        angularOutput = clamp(angularOutput, maxTurn);
 
         // Set motor voltage
         leftMotors.move(linearOutput - angularOutput);
@@ -390,6 +400,8 @@ void moveToPoint(float x, float y, int timeout, const char * comment, bool insta
         run_time += 20; // increase timer
         pros::delay(20); // delay to save resources
     }
+    leftMotors.brake();
+    rightMotors.brake();
 }
 
 // Linear pid to drive in a direct line
@@ -409,11 +421,11 @@ void driveFor(float setpoint, int maxSpeed, int timeout, const char * comment, f
     short zero_time = 0; // this stores the time for the exit condition
     bool timing = false;
 
-    float origin = (verticalPod.get_position()/36000.0) * 2*M_PI;
+    float origin = getDriveDistance();
 
     while (run_time < timeout){
         // Get sensor values
-        float verticalDist = (verticalPod.get_position()/36000.0) * 2*M_PI;
+        float verticalDist = getDriveDistance();
         float distance = verticalDist - origin;
         xDistance = distance; // this is for printing on the controller
 
@@ -621,7 +633,7 @@ float controlLift(float setPoint){
 }
 
 // This is the pid tuning for the lift
-Pid_Tuning armTuning = {0.5, 0.0, 0.0};
+Pid_Tuning armTuning = {0.2, 0.0, 0.15};
 // This controls the lift position in a task
 float controlArm(float setPoint){
     // Declare local variables
@@ -632,7 +644,7 @@ float controlArm(float setPoint){
     const float DERIVATIVE_INTEGRAL_RANGE = 2.0; // this is the rate of change where integral can kick in
 
     // This is the raw distance the lift needs to travel
-    error = setPoint - arm.get_position();
+    error = setPoint - armPot.get_value();
     derivative = error - prevError;
     prevError = error;
     // Get integral

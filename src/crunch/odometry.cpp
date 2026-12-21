@@ -13,10 +13,19 @@
 
 // Settings
 const float WHEELCIRCUMFERENCE = 6.1742; // ! changed to 6.17422 from 6.1642 from the original 6.2832 based on tuning
-const float HORIZONTALENCODERDISTANCE = 5.37; // set h encoder distance from pivot point to 6 inches
+const float HORIZONTALENCODERDISTANCE = -2.75; // set h encoder distance from pivot point to 6 inches
+
+Position pivotGlobal = {0, 0, 0};
 
 float scaleTheta(float theta){
     return theta * IMU_SCALE;
+}
+
+// This gets the lateral distance in inches based off of wheel encoders
+double getDriveDistance(){
+    float sv = (leftMotors.get_position(1)+leftMotors.get_position(2)+rightMotors.get_position(0)+rightMotors.get_position(1))/4;
+    float verticalDist = sv*(DRIVETRAIN_TRACKING_CONSTANT); // convert encoder units to turns
+    return verticalDist;
 }
 
 float wrapTheta(float theta){
@@ -40,23 +49,30 @@ void changeTrackingCenter(Position newCenter){
     trackingCenter = newCenter;
 }
 
+// Set the position of the robot and account for the tracking point
+void setPosition(float x, float y, float theta){
+    imu.set_rotation(theta);
+    // set theta to radians, the native unit for trig in c++
+    pivotGlobal.x = x - (trackingCenter.x*cos(theta) - trackingCenter.y*sin(theta));
+    pivotGlobal.y = y - (trackingCenter.y*cos(theta) + trackingCenter.x*sin(theta));
+}
+
 // Odometry is updated in main using this function
 void updateOdometry(){
     // Define local variables used for odom
     Position local = {0, 0, 0};
-    static Position pivotGlobal = {0, 0, 0};
-    static double prevHeading;
-    static double prevPosV;
-    static double prevPosH;
+    static double prevHeading = 0;
+    static double prevPosV = 0;
+    static double prevPosH = 0;
 
     // Get sensor values
     float headingDeg = scaleTheta(-imu.get_rotation()); // heading in degrees for brain screen
     float heading = headingDeg*(M_PI / 180); // heading in radians for calculations
-    float verticalDist = verticalPod.get_position()/36000.0; // convert encoder units to turns
+    float verticalDist = getDriveDistance(); // convert encoder units to turns
     float horizontalDist = horizontalPod.get_position()/36000.0; // convert encode units to turns
 
     // Get change in encoder distance
-    double deltasv = double(verticalDist - prevPosV) * WHEELCIRCUMFERENCE;
+    double deltasv = double(verticalDist - prevPosV);
     double deltash = double(horizontalDist - prevPosH) * WHEELCIRCUMFERENCE;
     // Get change in heading
     double deltaTheta = heading-prevHeading;
@@ -97,14 +113,15 @@ void updateOdometry(){
     double averageHeading = heading - (deltaTheta / 2.0);
 
 
-    // Add the local offset of the tracking cneter to the local position
+    // Accumulate global position of the robot's pivot point
     pivotGlobal.x += local.x*cos(averageHeading) - local.y*sin(averageHeading);
     pivotGlobal.y += local.x*sin(averageHeading) + local.y*cos(averageHeading);
 
-    // Translate to global cordinates
+    // Add the offset of the tracking point
     global.x = pivotGlobal.x + (trackingCenter.x*cos(averageHeading) - trackingCenter.y*sin(averageHeading));
     global.y = pivotGlobal.y + (trackingCenter.y*cos(averageHeading) + trackingCenter.x*sin(averageHeading));
     global.theta.radians = heading; // use this for consistent heading throughout all code
+    global.theta.average = averageHeading; // use for external odom calculations
     global.theta.degrees = headingDeg;
     global.theta.wrapped = wrapTheta(heading);
 
@@ -114,15 +131,18 @@ void updateOdometry(){
 
 int runOdom(){
     trackingCenter = clawLocal; // set tracking center to front claw position  
+    global.x = 0;
+    global.y = 0;
     while (true){
         updateOdometry();
+        pros::delay(10);
     }
     return 1;
 }
 
 // initialize odom sensors
 void initialize_odom(){
-    verticalPod.set_position(0);
+    //verticalPod.set_position(0);
     horizontalPod.set_position(0);
     imu.set_rotation(0);
 

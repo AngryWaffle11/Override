@@ -24,7 +24,7 @@ int lift_controller(){
 int arm_controller(){
     arm.set_zero_position(0);
     // This stores each state in a way that can easily be accessed by boolean variables
-    int armPositionIndex[2][2] = {{0, 1160}, {2720, 1550}};
+    int armPositionIndex[2][2] = {{206, 1683}, {3775, 2260}};
 
     while (true){ // loop is active all the time
         // 0, 750, 1164, 2000
@@ -92,7 +92,7 @@ int claw_controller(){
         // When openClaw is set to true, this sets and forgets the voltage
         if (openClaw){
             printf("  opening claw... \n");
-//            claw.move(-60);
+            claw.extend();
             while (openClaw){
                 pros::delay(50);
             }
@@ -111,15 +111,11 @@ int claw_assist(){
         // Check to see if the claw is open first
         if (openClaw && !clawInUse){
             printf("  Claw searching for objects \n");
-            pros::delay(300); // delay allows claw to open before sensor detects claw
             // Check to see if a pin is inside the claw
-            if (clawProx.get_distance() < 100){
+            if (clawProx.get_distance() < 40){
                 printf("  Object detected within claw. Closing claw...\n");
-//                claw.move(127); // intake with the claw for a short time
-                pros::delay(1000);
+                claw.retract(); // intake with the claw for a short time
                 openClaw = false; // yeild control back to the driver
-//                claw.brake(); // stop claw if not in driver control claw needs to be stopped manually now
-//                claw.move(40);
                 printf("  Claw closed!\n");
             }
         }

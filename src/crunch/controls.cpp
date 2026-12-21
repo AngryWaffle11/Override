@@ -10,8 +10,8 @@
  */
 
 #include "munch/vars.hpp"
+#include "munch/odometry.hpp"
 #include "pros/misc.h"
-#include "munch/computer.hpp"
 
 using namespace pros;
 
@@ -39,13 +39,14 @@ void updateLift(){
         // Lower lift if not all the way lowered
         if (liftLimit.get_value()==1){
             lift.brake();
+            lift.set_zero_position(0);
         } else {
             lift.move(-100);
         }
     } else if (lift.get_position() < 300){ // if the lift is below a certian height
         // Pass controls to macro if nothing is pressed
         usingLift = false;
-        liftPosition = 225; // loader height
+        liftPosition = 220; // loader height
     } else{
         // Stop lift if nothing is pressed
         if (!loweringLift){
@@ -107,19 +108,16 @@ void updateClaw(){
 // }
 
 void updateRoller(){
-    // if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
-    //     if (SKILLS){
-    //         togglePosition = -700;
-    //     } else {
-    //         roller.move(55);
-    //     }
-    // } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
-    //     roller.move(-55);
-    // } else {
-    //     if (SKILLS){
-    //         togglePosition = -515;
-    //     } else {
-    //         roller.brake();
-    //     }
-    // }
+    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
+        roller.move(127);
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)){
+        roller.move(-127);
+    } else {
+        roller.brake();
+        // if (SKILLS){
+        //     togglePosition = -515;
+        // } else {
+        //     roller.brake();
+        // }
+    }
 }

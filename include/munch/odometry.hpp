@@ -1,4 +1,6 @@
 #pragma once
 
 void initialize_odom();
-void updateOdometry();
+double getDriveDistance();
+void setPosition(float x, float y, float theta);
+void setPosition(float x, float y, float theta);

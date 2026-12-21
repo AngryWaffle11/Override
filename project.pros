@@ -594,7 +594,7 @@
     "upload_options": {
       "description": "main code for use in competition",
       "icon": "alien",
-      "slot": 2
+      "slot": 1
     },
     "use_early_access": false
   }

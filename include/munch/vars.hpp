@@ -22,6 +22,7 @@
 // Global definitions
 struct Angle {
     float radians; // scaled unwrapped theta in radians
+    float average; // average heading gathered from odometry in radians
     float degrees; // scaled unwrapped theta in degrees
     float wrapped; // wrapped heading in radians: [0, 2pi)
 };
@@ -41,16 +42,13 @@ struct Pid_Tuning {
 inline pros::Controller master(CONTROLLER_MASTER);
 
 // Define the drivetrain motors
-// inline pros::MotorGroup leftMotors({-8, -9, -10});
-// inline pros::MotorGroup rightMotors({5, 6, 7});
-inline pros::MotorGroup leftMotors({-1, -2, -3});
-inline pros::MotorGroup rightMotors({10, 9, 8});
+inline pros::MotorGroup leftMotors({-8, -9, -10});
+inline pros::MotorGroup rightMotors({5, 6, 7});
 // Define imu
-inline pros::Imu imu(13);
-inline const float IMU_SCALE = 1.01147; // scales the imu to correct drift
+inline pros::Imu imu(21);
 // Define variables related to the drivetrain specs
 // TODO - change this to a real value later
-inline float trackWidth = 12;
+inline float trackWidth = 9;
 
 // Define subsystem motors
 inline pros::MotorGroup lift({19, -20});
@@ -63,15 +61,15 @@ inline pros::adi::Pneumatics wrist('a', false);
 
 // Define Odometers
 inline pros::Rotation verticalPod(11);
-inline pros::Rotation horizontalPod(20);
+inline pros::Rotation horizontalPod(4);
 
 // Define v5 sensors
-inline pros::Distance clawProx(5);
+inline pros::Distance clawProx(12);
 inline pros::Optical toggle(16);
 
 // Define 3 wire sensors
 inline pros::ADIPotentiometer armPot('c');
-inline pros::adi::Button liftLimit('d');
+inline pros::adi::Button liftLimit('h');
 
 // Define variables related to vision sensor
 inline short camCenterX = 135;
@@ -84,8 +82,10 @@ inline pros::aivision_code_s blue_yellow(3, 1);
 
 // Define globals used in odometry
 inline Position global = {0, 0, 0};
-inline Position clawLocal = {6.5, 0, 0}; // claw offset in the robot's local frame
-inline Position rearLocal = {0, 0, 0}; // rear claw offset in the robot's local frame
+inline Position clawLocal = {9, 0, 0}; // claw offset in the robot's local frame
+inline Position rearLocal = {6, 0, 0}; // rear claw offset in the robot's local frame
+inline const float IMU_SCALE = 1.0082; // scales the imu to correct drift
+inline const double DRIVETRAIN_TRACKING_CONSTANT = 28/1098.033; // This converts drive encoder ticks to inches
 inline double xDistance;
 
 // Define colors used for the gui
