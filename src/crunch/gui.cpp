@@ -90,9 +90,11 @@ void updateScreen(){
 
 // Print odometry data to the controller for ease of access
 void printController(){
-    master.print(0, 0, "Imu: %f", global.theta.wrapped*(180/M_PI));
+    master.print(0, 0, "Imu: %f", global.theta.degrees);
     pros::delay(50);
     master.print(1, 0, "X: %f", xDistance);
+    pros::delay(50);
+    master.print(2, 0, "Lift: %f", lift.get_position());
 }
 
 // Continueously runs update screen as a task

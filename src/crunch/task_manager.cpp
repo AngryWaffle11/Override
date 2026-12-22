@@ -24,7 +24,7 @@ int lift_controller(){
 int arm_controller(){
     arm.set_zero_position(0);
     // This stores each state in a way that can easily be accessed by boolean variables
-    int armPositionIndex[2][2] = {{206, 1683}, {3775, 2260}};
+    int armPositionIndex[2][2] = {{206, 1700}, {3800, 2260}};
 
     while (true){ // loop is active all the time
         // 0, 750, 1164, 2000
@@ -49,24 +49,9 @@ int wrist_controller(){
     int armPositionIndex[2][2] = {{0, 1020}, {2720, 1500}};
     // Stores all possible positions of the wrist in a way that can be easily accessed with booleans
     int wristPositionIndex[2][2] = {{0, 1}, {1, 0}};
-    while (false){ // always active
-        int currentPose[] = {armSide, armHeight};
-
-        pros::delay(20);
-
-        int newPose[] = {armSide, armHeight};
-        if (currentPose[0] == newPose[0] && currentPose[1] == newPose[1]){
-            // Do nothing if the pose has not changed
-        } else {
-            // Delay allows arm to change positions before wrist moves to prevent air loss during changes
-            if (fabs(arm.get_position() - armPositionIndex[armSide][armHeight]) < 50){
-                // wait until the arm is in the position it is intended to be in before moving the wrist
-                pros::delay(50);
-            } else {
-        //        pros::delay(500); // give time for driver to change mind before moving the wrist to prevent air loss
-                wrist.set_value(wristPositionIndex[armSide][armHeight]);
-            }
-        }
+    while (true){ // always active
+        wrist.set_value(wristPositionIndex[armSide][armHeight]);
+        pros::delay(50);
     }
     return 0;
 } 

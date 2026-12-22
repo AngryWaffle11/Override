@@ -43,7 +43,7 @@ void lowerLift(){
 }
 
 void setLiftPos(short position){
-    liftPosition = liftPositions[position - 1];
+    liftPosition = liftPositions[armSide][armHeight][position - 1];
 }
 
 // Angular pid tuning
@@ -110,7 +110,7 @@ float updateVisionGuidance(float setPoint){
 
 // Heading PID
 int updateHeadingCounts = 0;
-void updateHeading(float setPoint, int timeout, const char * comment, bool instantTimeout){
+void updateHeading(float setPoint, int maxSpeed, int timeout, const char * comment, bool instantTimeout){
     updateHeadingCounts += 1;
     printf("    updateHeading %i // %s \n", updateHeadingCounts, comment);
     // Declare local variables
@@ -122,14 +122,14 @@ void updateHeading(float setPoint, int timeout, const char * comment, bool insta
     const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
     const bool END_CONDITION = true; // This allows the function to end via end condition
     const float EXIT_RANGE = 0.7; // This is the range of error +- that the control loop will end
-    const short EARLY_EXIT_TIME = 200; // this is how many ms the robot will wait to settle
+    const short EARLY_EXIT_TIME = 100; // this is how many ms the robot will wait to settle
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition
     bool timing = false; // leave this be
 
     while (run_time < timeout){
         // Collect sensor values
-        heading = -imu.get_rotation();
+        heading = global.theta.degrees;
 
         // Calculate values
         error = setPoint - heading;
@@ -146,7 +146,7 @@ void updateHeading(float setPoint, int timeout, const char * comment, bool insta
             integral = 0;
         }
         
-        output = headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative;
+        output = clamp(headingPid.kp*error + headingPid.ki*integral + headingPid.kd*derivative, maxSpeed);
         
         if (fabs(error)< 0.4){
             output = 0;
@@ -213,7 +213,7 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
     const float DERIVATIVE_INTEGRAL_RANGE = 360; // this is the rate of change where integral can kick in 360 essentially disables it
     const bool END_CONDITION = true; // This allows the function to end via end condition
     const float EXIT_RANGE = 2; // This is the range of error +- that the control loop will end
-    const short EARLY_EXIT_TIME = 200; // this is how many ms the robot will wait to settle
+    const short EARLY_EXIT_TIME = 100; // this is how many ms the robot will wait to settle
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition
     bool timing = false; // leave this be
@@ -304,7 +304,7 @@ void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comme
     const float VISION_RANGE = 15.0; // this is the max error to where the vision can guide the robot (10 degrees)
     const bool END_CONDITION = true; // This allows the function to end via end condition
     const float EXIT_RANGE = 0.7; // This is the range of error +- that the control loop will end
-    const short EARLY_EXIT_TIME = 200; // this is how many ms the robot will wait to settle
+    const short EARLY_EXIT_TIME = 100; // this is how many ms the robot will wait to settle
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition
     bool timing = false; // leave this be
@@ -358,9 +358,9 @@ void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comme
         float maxTurn = maxSpeed;
         if (fabs(error) < 1.5){
             maxTurn = 0; // cut turning power when close to target
-        } else if (fabs(error) < 5){
+        } else if (fabs(error) <10){
             // Proportionately reduce turn power when approaching to target
-            maxTurn = 127 * (fabs(error)/5);
+            maxTurn = 127 * (fabs(error)/10);
         }
         linearOutput = clamp(linearOutput, maxSpeed);
         angularOutput = clamp(angularOutput, maxTurn);

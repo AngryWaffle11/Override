@@ -68,7 +68,7 @@ inline pros::Distance clawProx(12);
 inline pros::Optical toggle(16);
 
 // Define 3 wire sensors
-inline pros::ADIPotentiometer armPot('c');
+inline pros::adi::Potentiometer armPot('c');
 inline pros::adi::Button liftLimit('h');
 
 // Define variables related to vision sensor
@@ -82,8 +82,8 @@ inline pros::aivision_code_s blue_yellow(3, 1);
 
 // Define globals used in odometry
 inline Position global = {0, 0, 0};
-inline Position clawLocal = {9, 0, 0}; // claw offset in the robot's local frame
-inline Position rearLocal = {6, 0, 0}; // rear claw offset in the robot's local frame
+inline const Position frontClaw = {9, 0, 0}; // claw offset in the robot's local frame
+inline const Position rearClaw = {6, 0, 0}; // rear claw offset in the robot's local frame
 inline const float IMU_SCALE = 1.0082; // scales the imu to correct drift
 inline const double DRIVETRAIN_TRACKING_CONSTANT = 28/1098.033; // This converts drive encoder ticks to inches
 inline double xDistance;
@@ -101,7 +101,11 @@ inline float liftPosition = 0;
 inline float armPosition = 0;
 inline short maxLiftSpeed = 127;
 inline short maxArmSpeed = 127;
-inline float liftPositions[] = {0, 300, 567, 836, 1064, 1437};
+inline int liftPositions[2][2][4] = 
+{
+{{220, 900, 1400, 1808}, {510, 1050, 1550, 1808}},
+{{220, 842, 1350, 1808}, {650, 1180, 1630, 1808}}
+};
 inline short liftSpeed = 127; // controls the automated lift control speeds
 inline bool usingLift = false; // is active when the lift is resetting
 inline short togglePosition = 515;
@@ -117,7 +121,7 @@ inline bool enableSkillsMacro = false;
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
 inline bool SKILLS = false; // this is for macro based things that use skills
-inline short autonIndex = -1; // this is the index of the currently selected autonomous
+inline short autonIndex = 1; // this is the index of the currently selected autonomous
 
 // Temporary variables
 inline Pid_Tuning temporary = {4.0, 0.8, 0.22}; // used for active tuning

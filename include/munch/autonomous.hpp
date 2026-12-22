@@ -1,5 +1,4 @@
 #pragma once
 
-// void runFarsideAuto();
-// void runSkillsAuto();
-// void newSkills();
+void closeAuto();
+void farAuto();

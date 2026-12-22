@@ -116,20 +116,14 @@ void competition_initialize() {
 
 void autonomous() {
 	 if (autonIndex == -1){
-		setPosition(0, 0, global.theta.average);
-		turnToPoint(0, 24, 1000);
-		liftPosition = 220; // loader height
-		openClaw = true;
-		moveToPoint(1, 23.5, 60, 10000);
-		pros::delay(999999999);
-	 	turnToPoint(24, -23.5, 1000);
-	 } //else if (autonIndex == 0){
-	// 	runFarsideAuto();
-	// } else if (autonIndex == 1){
-	// 	runSkillsAuto();
-	// } else if (autonIndex == 2){
-	// 	newSkills();
-	// }
+		setPosition(0, 0, M_PI/2);
+	} else if (autonIndex == 0){
+	 	closeAuto();
+	} else if (autonIndex == 1){
+		farAuto();
+	} else if (autonIndex == 2){
+		
+	}
 }
 
 void opcontrol() {
@@ -139,7 +133,7 @@ void opcontrol() {
 				pros::delay(20);
 				if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
 					imu.set_rotation(0);
-					updateHeading(setDistance, 9999999);
+			//		updateHeading(setDistance, 9999999);
 				}
 			}
 
@@ -169,6 +163,10 @@ void opcontrol() {
 	// Yeild control to the driver
 	driverControl = true;
 	usingLift = true;
+
+	// set drive to coast for preferred controls
+	leftMotors.set_brake_mode(MotorBrake::coast);
+	rightMotors.set_brake_mode(MotorBrake::coast);
 
 	// All operator controls go here
 	while (true) {

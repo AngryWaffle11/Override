@@ -51,7 +51,7 @@ void changeTrackingCenter(Position newCenter){
 
 // Set the position of the robot and account for the tracking point
 void setPosition(float x, float y, float theta){
-    imu.set_rotation(theta);
+    imu.set_rotation(-theta * (180/M_PI));
     // set theta to radians, the native unit for trig in c++
     pivotGlobal.x = x - (trackingCenter.x*cos(theta) - trackingCenter.y*sin(theta));
     pivotGlobal.y = y - (trackingCenter.y*cos(theta) + trackingCenter.x*sin(theta));
@@ -130,12 +130,11 @@ void updateOdometry(){
 }
 
 int runOdom(){
-    trackingCenter = clawLocal; // set tracking center to front claw position  
+    trackingCenter = frontClaw; // set tracking center to front claw position  
     global.x = 0;
     global.y = 0;
     while (true){
         updateOdometry();
-        pros::delay(10);
     }
     return 1;
 }
