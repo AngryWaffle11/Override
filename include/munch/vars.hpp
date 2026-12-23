@@ -85,6 +85,7 @@ inline pros::aivision_code_s blue_yellow(3, 1);
 inline Position global = {0, 0, 0};
 inline const Position frontClaw = {9, 0, 0}; // claw offset in the robot's local frame
 inline const Position rearClaw = {6, 0, 0}; // rear claw offset in the robot's local frame
+inline const Position center = {0, 0, 0}; // Center of the robot
 inline const float IMU_SCALE = 1.0082; // scales the imu to correct drift
 inline const double DRIVETRAIN_TRACKING_CONSTANT = 28/1098.033; // This converts drive encoder ticks to inches
 inline double xDistance;
