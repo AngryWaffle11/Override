@@ -27,6 +27,51 @@ int lift_controller(){
     return 0;
 }
 
+// This tracks the lift position and sets flags based on where the lift and arm is
+int lift_tracker(){
+    // Flip point stores the position at which the arm raises automatically
+    int flipPoint = liftPositions[0][0][3]; // start with highest pose on the robot's front end with the arm down
+
+    while (true){ // Loop is active all program, but is only used during driver
+        // Get the position of the lift using motor encoders
+        int rawPosition = lift.get_position();
+
+        if (armHeight){ // if arm is raised
+            // Set flipPoint to be at the lift's lowest position for the respective side
+            flipPoint = liftPositions[armSide][armHeight][1];
+        } else { // if arm is not raised
+            // Set flipPoint to be at the lift's second highest position for that respective side
+            flipPoint = liftPositions[armSide][armHeight][3];
+        }
+        
+        // Set the flip flag to true if it passes the threshold of the flipPoint
+        if (armHeight){
+            // Needs to see if lift is less than flipPoint pose
+            if (rawPosition < flipPoint){
+                flipFlag = true;
+            } else {
+                // wait for lift to move into position before passing control to the driver
+                waitForArm();
+                waitForLift();
+                flipFlag = false;
+            }
+        } else if (armHeight == 0){
+            // Needs to see if lift is greater than flipPoint pos
+            if (rawPosition > flipPoint){
+                flipFlag = true;
+            } else {
+                // wait for lift to move into position before passing control to the driver
+                waitForArm();
+                waitForLift();
+                flipFlag = false;
+            }
+        }
+
+        pros::delay(50);
+    }
+    return 0;
+}
+
 int arm_controller(){
     arm.set_zero_position(0);
     // This stores each state in a way that can easily be accessed by boolean variables
@@ -43,6 +88,10 @@ int arm_controller(){
         float output = controlArm(armPosition);
         // Set motor power
         arm.move(output);
+
+        if (fabs(armPosition - arm.get_position()) < 10){
+            armPositioned = true;
+        } else armPositioned = false;
 
         pros::delay(20);
     }
@@ -94,7 +143,7 @@ int claw_controller(){
         pros::delay(50);
     }
 
-    return 1;
+    return 0;
 }
 
 // This helps the robot pick up pins easily
@@ -115,7 +164,7 @@ int claw_assist(){
 
         pros::delay(50);
     }
-    return 1;
+    return 0;
 }
 
 int click_detector(){
@@ -126,15 +175,16 @@ int click_detector(){
 
         pros::delay(50);
     }
-    return 1;
+    return 0;
 }
 
 
-// This starts every task according to need
+// This starts every task
 void start_task_manager(){
     pros::Task LIFT_CONTROLLER(lift_controller);
     pros::Task ARM_CONTROLLER(arm_controller);
     pros::Task WRIST_CONTROLLER(wrist_controller);
+    pros::Task LIFT_TRACKER(lift_tracker);
 
     pros::Task TOGGLE_CONTROLLER(toggle_controller);
     pros::Task CLAW_ASSIST(claw_assist);

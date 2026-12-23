@@ -53,6 +53,14 @@ void waitForLift(int timeout){
     }
 }
 
+void waitForArm(int timeout){
+    int run_time = 0;
+    while (!armPositioned && run_time < timeout){
+        pros::delay(20);
+        run_time += 20;
+    }
+}
+
 void waitForClick(){
     while (!click){
         pros::delay(20);

@@ -98,11 +98,13 @@ inline short updateDelay = 50; // this is how many milliseconds until next gui u
 
 // Define variables used for control tasks
 inline bool click = false; // this is used to detect clicks on the controller
+inline bool flipFlag = false; // This is for the lift macros during driver control
 inline bool armHeight = 0, armSide = 0; // used in task manager for arm and wrist control
 inline bool armControllerActive = true;
 inline bool wristControllerActive = false; // this is set by auto
 inline int liftPosition = 0;
 inline bool liftPositioned;
+inline bool armPositioned;
 inline float armPosition = 0;
 inline short maxLiftSpeed = 127;
 inline short maxArmSpeed = 127;

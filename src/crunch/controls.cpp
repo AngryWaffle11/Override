@@ -10,7 +10,7 @@
  */
 
 #include "munch/vars.hpp"
-#include "munch/odometry.hpp"
+#include "munch/computer.hpp"
 #include "pros/misc.h"
 
 using namespace pros;
@@ -26,12 +26,25 @@ void updateDrivetrain(int rotation, int lateral){
     rightMotors.move(lateral - inputVelocity); //pow(lateral - rotation, 3)/ 16129);
 }
 
-// This is a test layout for the lift
+// These are the controls for the composite lift
 bool loweringLift = false, lowerLiftFlag = false;
+bool manualControls = false;
 void updateLift(){
-    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)){
-//        lowerLiftFlag = true;
-    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){ // Raise lift
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
+        manualControls = !manualControls;
+        // turn off wrist control for automatic lift macros
+        wristControllerActive = manualControls;
+    } else if (flipFlag){
+        if (!manualControls){
+            // This blocks all other lift controls
+            if (armHeight == 1){
+                setLiftPos(3);
+            } else if (armHeight == 0){
+                setLiftPos(1);
+            }
+            armHeight = !armHeight; // move the arm to the opposite position
+        }
+    }else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){ // Raise lift
         usingLift = true;
         lift.move(127);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)){ // Lower lift
@@ -60,7 +73,7 @@ void updateLift(){
     }
 
     // Cotrol 2 bar
-    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)){
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y) && !manualControls){
         armHeight = !armHeight;
     } else if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)){
         armSide = !armSide;
