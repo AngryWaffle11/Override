@@ -123,7 +123,7 @@ void autonomous() {
 	} else if (autonIndex == 1){
 		farAuto();
 	} else if (autonIndex == 2){
-		
+		skillsAuto();
 	}
 }
 

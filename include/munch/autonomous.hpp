@@ -2,3 +2,4 @@
 
 void closeAuto();
 void farAuto();
+void skillsAuto();
