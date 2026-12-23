@@ -23,33 +23,47 @@ float clamp(auto value, auto max_value){
     }
 }
 
-void lowerLift(){
-    usingLift = true;
-    liftPosition = 0;
-    for(int run_time = 0; run_time >= 500; run_time+=20){
+// Zeros the lift and returns to where it was before
+void homeLift(){
+    int run_time = 0;
+    int currentPosition = liftPosition;
+    liftPosition = -3000; // this is a negative value to ensure the lift goes down all the way
+    while(run_time < 2000){
         // Lower lift fully with one press
         if (liftLimit.get_value()==1){
-            lift.brake();
+            liftPosition = 0;
             lift.set_zero_position_all(0);
-            usingLift = false;
-            break; // end function
-        } else {
-            lift.move(-127);
+            break;
         }
         pros::delay(20);
+        run_time += 20;
     }
-    lift.brake();
-    usingLift = false;
+    liftPosition = currentPosition; // reset lift position to what it was before
 }
 
 void setLiftPos(short position){
     liftPosition = liftPositions[armSide][armHeight][position - 1];
 }
 
+void waitForLift(int timeout){
+    int run_time = 0;
+    while (!liftPositioned && run_time < timeout){
+        pros::delay(20);
+        run_time += 20;
+    }
+}
+
+void waitForClick(){
+    while (!click){
+        pros::delay(20);
+    }
+    click = false;
+}
+
 // Angular pid tuning
 Pid_Tuning headingPid{4.0, 0.8, 0.22}; //old: {4.0, 0.3, 7.0};
 // Pid tuning for turning to a point
-Pid_Tuning pointTurnTuning{1.75, 0.3, 0.3};
+Pid_Tuning pointTurnTuning{1.9, 0.3, 0.3};
 // Pid tuning for turning to a point while in motion
 Pid_Tuning moveTurnTuning{1.0, 0.0, 0.0};
 // Linear pid tuning
@@ -203,7 +217,7 @@ void updateHeading(float setPoint, int maxSpeed, int timeout, const char * comme
 }
 int turnToPointCounts = 0;
 // Convert heading offset to degrees and move as standard heading
-void turnToPoint(float x, float y, int timeout, const char * comment, bool instantTimeout){
+void turnToPoint(float x, float y, int timeout, const char * comment, int direction, bool instantTimeout){
     printf("    turnToPoint %i // %s \n", turnToPointCounts, comment);
     // Declare local variables
     float error =0, prevError =0, derivative =0, integral =0, output;
@@ -218,7 +232,9 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
     short zero_time; // stores the time for end condition
     bool timing = false; // leave this be
 
-
+    if (abs(direction) != 1){
+        direction = 1; // prevent invalid direction values
+    }
 
     // This is the start of the loop
     while (run_time <= timeout){
@@ -228,6 +244,10 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
         // This wraps pointTheta so that it is within [0, 2pi)
         if (pointTheta < 0){ // if pointTheta is negative
             pointTheta = (2*M_PI) + pointTheta;
+        }
+        if (direction == -1){
+            // If the robot is moving backwards, add/subtract 180 degrees to the heading
+            pointTheta += M_PI;
         }
         double currentHeading = global.theta.wrapped; // get odometry heading
         
@@ -283,6 +303,8 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
         run_time += 20;
         pros::delay(20); // delay to save resources
     }
+    leftMotors.brake();
+    rightMotors.brake();
 
     // Add feedback in the terminal
     printf("Robot turned to %f degrees in %i ms \n", global.theta.degrees, run_time);
@@ -293,7 +315,7 @@ void turnToPoint(float x, float y, int timeout, const char * comment, bool insta
 
 int moveToPointCounts = 0;
 // Turn and move towards the point
-void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comment, bool instantTimeout){
+void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comment, int direction, int minSpeed, bool instantTimeout){
     printf("    moveToPoint %i // %s \n", moveToPointCounts, comment);
     // Declare local variables
     float prevHeading=0, error =0, prevError =0, derivative =0, integral =0, output;
@@ -308,6 +330,10 @@ void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comme
     short run_time = 0; // counts for the function timeout
     short zero_time; // stores the time for end condition
     bool timing = false; // leave this be
+
+    if (abs(direction) != 1){
+        direction = 1; // prevent invalid direction values
+    }
 
     // Get both legs of the triangle
     float a = (y-global.y);
@@ -326,6 +352,10 @@ void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comme
             pointTheta = (2*M_PI) + pointTheta;
         }
         double currentHeading = global.theta.wrapped; // get odometry heading
+        if (direction == -1){
+            // If the robot is moving backwards, add 180 degrees to the heading
+            pointTheta -= M_PI;
+        }
 
         // Calculate angular pid
         error = atan2(sin(pointTheta - currentHeading), cos(pointTheta - currentHeading)) * (180/M_PI); // convert to degrees
@@ -342,7 +372,7 @@ void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comme
         }
 
         // Get linear distance with wheel encoders
-        double distance = getDriveDistance() - encoderZero;
+        double distance = (getDriveDistance() - encoderZero) * direction; // multiply by direction to reverse if needed
 
         // Calculate linear pid
         error = setPoint - distance;
@@ -360,10 +390,16 @@ void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comme
             maxTurn = 0; // cut turning power when close to target
         } else if (fabs(error) <10){
             // Proportionately reduce turn power when approaching to target
-            maxTurn = 127 * (fabs(error)/10);
+            maxTurn = maxSpeed * (fabs(error)/10);
         }
         linearOutput = clamp(linearOutput, maxSpeed);
+        linearOutput *= direction; // multiply linear output by direction to reverse if needed
         angularOutput = clamp(angularOutput, maxTurn);
+
+        // Clamp minimum value
+        if (fabs(linearOutput) < minSpeed){
+            linearOutput = minSpeed * sgn(linearOutput);
+        }
 
         // Set motor voltage
         leftMotors.move(linearOutput - angularOutput);

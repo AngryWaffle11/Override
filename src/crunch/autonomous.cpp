@@ -54,67 +54,107 @@ void closeAuto(){
     commentTerminal("Setting robot position");
 
     // Set starting values
-    armSide = 1; // set arm side to rear
+    armSide = 0; // set arm side to rear
     armHeight = 0; // set arm side to bottom
     changeTrackingCenter({0, 0, 0});
-    setPosition(-24, -50, (M_PI*3/2));
-    changeTrackingCenter(rearClaw);
+    setPosition(24, -58.5, (M_PI*3/2));
     setLiftPos(1); // move lift to starting position
 
     // Score preload
-        commentTerminal("Score preload");
-    pros::delay(100); // allow lift to raise some
-    driveFor(-6, 60, 500);
+        commentTerminal("Scoring preload");
+    leftMotors.move(-80);
+    rightMotors.move(-80);
+    pros::delay(200);
+    rightMotors.brake();
+    leftMotors.brake();
+    setPosition(-24, 54.25, global.theta.average); // reset position
     pros::delay(100);
-    liftPosition = 0;
-    pros::delay(300);
-    claw.extend(); // open claw
-    pros::delay(150);
 
     // Grab wallstack
-    setLiftPos(1); // move to floor stack height
-    pros::delay(100);
-    armSide = 0; // swap to front of robot
-    pros::delay(900); // wait for arm to swap sides
-    lowerLift();
-    driveFor(12, 60, 400);
-    claw.extend();
-    leftMotors.move(60);
-    rightMotors.move(60);
-    pros::delay(100);
-    leftMotors.brake();
-    rightMotors.brake();
-    pros::delay(100);
-    claw.retract();
-    pros::delay(100);
-    liftPosition = 350;
-
-    // Flip toggle
-    driveFor(-15, 127, 500);
-    setLiftPos(2);
-    updateHeading(90, 80, 700, "Turn towards loader");
-    driveFor(-20, 127, 600, "Back into toggle");
-    roller.move(127);
-    pros::delay(500);
-    roller.brake();
-
-    // Move to goal
-    updateHeading(66, 127, 500);
-    driveFor(13, 127, 1000);
-    leftMotors.move(80);
+        commentTerminal("Grab wallstack");
+    wrist.retract();
+    pros::delay(50);
+    liftPosition = 195;
+    homeLift();
+    wristControllerActive = true;
+    changeTrackingCenter(frontClaw); // track from claw front
+    pros::delay(150);
+    moveToPoint(23.8, -68, 127, 500, "grab stack", 1);
     pros::delay(200);
-    leftMotors.brake();
+    setLiftPos(2);
+
+    // Score Stack
+        commentTerminal("Score stack");
+    updateHeading(360, 60, 800, "Turn out of alley");
+    setPosition(22, -59, global.theta.average);
+    driveFor(-16, 80, 500, "Back away from alley");
+    updateHeading(394, 127, 700);
+    moveToPoint(24, -48, 100, 700, "score wallstack on goal");
+    pros::delay(150);
     maxLiftSpeed = 60;
     setLiftPos(1);
     pros::delay(200);
+    setPosition(24, -48, global.theta.average);
     claw.extend();
-    changeTrackingCenter(frontClaw);
-    setPosition(-24, -48, global.theta.average);
 
-    driveFor(-13, 127, 500);
-    turnToPoint(-24, -24, 500);
+    // Flip toggle
+        commentTerminal("Flip toggle");
+    driveFor(-13, 127, 600, "back away from goal");
+    armControllerActive = false;
+    wristControllerActive = false;
+    armPosition = 2000;
+    updateHeading(450, 80, 500, "face toggle");
+    driveFor(-15, 120, 500);
+    armPosition = 3100;
+    wrist.extend();
+    pros::delay(500);
+    setPosition((70.5 - (rightProx.get_distance() / 25.4) - 5), -55, global.theta.average);
+    driveFor(24, 100, 700);
+
+    // Collect stack 2
+        commentTerminal("collect stack 2");
+    wristControllerActive = true;
+    armControllerActive = true;
+    setLiftPos(1);
     openClaw = true;
-    moveToPoint(-24, -24, 127, 700);
+    turnToPoint(24, -24, 500, "face stack");
+    moveToPoint(24, -24, 127, 700, "drive to stack");
+    claw.retract();
+    openClaw = false;
+    pros::delay(100);
+    setLiftPos(3);
+
+    // Score stack 2
+        commentTerminal("Score stack 2");
+    turnToPoint(24, -48, 500, "face goal");
+    moveToPoint(24, -48, 127, 700, "drive to goal");
+    setLiftPos(2);
+    pros::delay(200);
+    setPosition(24, -48, global.theta.average);
+    claw.extend();
+
+
+    // Collect stack 3
+        commentTerminal("Collect stack 3");
+    driveFor(-15, 100, 700);
+    setLiftPos(1);
+    turnToPoint(48, -48, 600, "face stack");
+    openClaw = true;
+    moveToPoint(48, -48, 127, 700, "drive to stack");
+    claw.retract();
+    openClaw = false;
+    setLiftPos(2);
+
+    // Score stack 3 on goal
+        commentTerminal("Score stack 3");
+    turnToPoint(24, -48, 600, "face goal");
+    armHeight = 1;
+    moveToPoint(24, -48, 127, 800, "move to goal");
+    setLiftPos(1);
+    pros::delay(200);
+    setPosition(24, -48, global.theta.average);
+    claw.extend();
+
 }
 
 void farAuto(){

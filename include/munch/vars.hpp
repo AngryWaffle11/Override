@@ -57,7 +57,7 @@ inline pros::Motor roller(18);
 
 // Define pneumatics
 inline pros::adi::Pneumatics claw('b', false);
-inline pros::adi::Pneumatics wrist('a', false);
+inline pros::adi::Pneumatics wrist('a', true);
 
 // Define Odometers
 inline pros::Rotation verticalPod(11);
@@ -65,6 +65,7 @@ inline pros::Rotation horizontalPod(4);
 
 // Define v5 sensors
 inline pros::Distance clawProx(12);
+inline pros::Distance rightProx(14);
 inline pros::Optical toggle(16);
 
 // Define 3 wire sensors
@@ -95,9 +96,12 @@ inline lv_color_t IRON = lv_color_hex(0x48494B);
 inline short updateDelay = 50; // this is how many milliseconds until next gui update
 
 // Define variables used for control tasks
+inline bool click = false; // this is used to detect clicks on the controller
 inline bool armHeight = 0, armSide = 0; // used in task manager for arm and wrist control
 inline bool armControllerActive = true;
-inline float liftPosition = 0;
+inline bool wristControllerActive = false; // this is set by auto
+inline int liftPosition = 0;
+inline bool liftPositioned;
 inline float armPosition = 0;
 inline short maxLiftSpeed = 127;
 inline short maxArmSpeed = 127;
@@ -121,7 +125,7 @@ inline bool enableSkillsMacro = false;
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
 inline bool SKILLS = false; // this is for macro based things that use skills
-inline short autonIndex = 1; // this is the index of the currently selected autonomous
+inline short autonIndex = 0; // this is the index of the currently selected autonomous
 
 // Temporary variables
 inline Pid_Tuning temporary = {4.0, 0.8, 0.22}; // used for active tuning

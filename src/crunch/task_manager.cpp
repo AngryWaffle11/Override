@@ -12,6 +12,12 @@ int lift_controller(){
             // Set motor power
             lift.move(output);
 
+            if (fabs(liftPosition - lift.get_position()) < 10){
+                liftPositioned = true;
+            } else {
+                liftPositioned = false;
+            }
+
             // Delay lets robot use resources somewhere else
             pros::delay(20);
         }
@@ -49,8 +55,10 @@ int wrist_controller(){
     int armPositionIndex[2][2] = {{0, 1020}, {2720, 1500}};
     // Stores all possible positions of the wrist in a way that can be easily accessed with booleans
     int wristPositionIndex[2][2] = {{0, 1}, {1, 0}};
-    while (true){ // always active
-        wrist.set_value(wristPositionIndex[armSide][armHeight]);
+    while (true){
+        if (wristControllerActive){ // always active
+            wrist.set_value(wristPositionIndex[armSide][armHeight]);
+        }
         pros::delay(50);
     }
     return 0;
@@ -110,6 +118,16 @@ int claw_assist(){
     return 1;
 }
 
+int click_detector(){
+    while (true){
+        if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
+            click = true;
+        }
+
+        pros::delay(50);
+    }
+    return 1;
+}
 
 
 // This starts every task according to need
@@ -121,4 +139,6 @@ void start_task_manager(){
     pros::Task TOGGLE_CONTROLLER(toggle_controller);
     pros::Task CLAW_ASSIST(claw_assist);
     pros::Task CLAW_CONTROLLER(claw_controller);
+
+    pros::Task CLICK_DETECTOR(click_detector);
 }

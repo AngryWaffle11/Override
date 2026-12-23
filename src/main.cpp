@@ -115,8 +115,9 @@ void competition_initialize() {
 }
 
 void autonomous() {
-	 if (autonIndex == -1){
-		setPosition(0, 0, M_PI/2);
+	if (autonIndex == -1){
+		setPosition(0, 0, 0);
+		turnToPoint(-24, 24, 1000, "move", -1);
 	} else if (autonIndex == 0){
 	 	closeAuto();
 	} else if (autonIndex == 1){
@@ -140,29 +141,12 @@ void opcontrol() {
 	// Perform macro check before the start
 	if (enableSkillsMacro){
 		SKILLS = true;
-
-		// // Flip Toggle
-		// roller.move(127);
-		// lowerLift(); // reset lift
-		// setLiftPos(2);
-		// pros::delay(20);
-
-		// // Score matchload
-		// updateHeading(-62, 1000); // face goal
-		// driveFor(17.9, 127, 1000, -0.25); // drive to goal
-		// roller.brake(); // stop roller
-		// setLiftPos(1); // lower pin
-		// pros::delay(250); // wait for lift
-		// claw.move(-127); // open claw
-		// pros::delay(150);
-
-		// // Collect wallstack
-		// setLiftPos(2); // raise above pin
 	}
 
 	// Yeild control to the driver
 	driverControl = true;
 	usingLift = true;
+	wristControllerActive = true; // enables even if autonomous doesn't set it to true
 
 	// set drive to coast for preferred controls
 	leftMotors.set_brake_mode(MotorBrake::coast);
