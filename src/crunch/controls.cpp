@@ -36,6 +36,7 @@ void updateLift(){
         wristControllerActive = manualControls;
     } else if (flipFlag){
         if (!manualControls){
+            usingLift = false; // activate lift pid
             // This blocks all other lift controls
             if (armHeight == 1){
                 setLiftPos(3);
