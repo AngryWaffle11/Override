@@ -49,6 +49,7 @@ void printMainScreen(){
     }
 
     performanceData.bufferLine("Lift height: {:.2f}", lift.get_position());
+    performanceData.bufferLine("Distance: {}", (rightProx.get_distance() / 25.4));
 
     performanceData.bufferLine(" ");
     performanceData.bufferLine("Drive Temp: {}", (leftMotors.get_temperature()+rightMotors.get_temperature())/2);

@@ -362,7 +362,7 @@ void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comme
         double currentHeading = global.theta.wrapped; // get odometry heading
         if (direction == -1){
             // If the robot is moving backwards, add 180 degrees to the heading
-            pointTheta -= M_PI;
+            pointTheta += M_PI;
         }
 
         // Calculate angular pid

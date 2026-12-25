@@ -10,6 +10,7 @@
 #include "pros/abstract_motor.hpp"
 #include "pros/misc.h"
 #include "pros/motors.h"
+#include <coroutine>
 
 using namespace pros;
 
@@ -116,8 +117,14 @@ void competition_initialize() {
 
 void autonomous() {
 	if (autonIndex == -1){
+		changeTrackingCenter(center);
 		setPosition(0, 0, 0);
-		turnToPoint(-24, 24, 1000, "move", -1);
+		changeTrackingCenter(rearClaw);
+		turnToPoint(-24, 24, 600, "fssf", -1);
+		moveToPoint(-24, 24, 60, 1000, "hfdfh", -1);
+	
+//		turnToPoint(-24, 24, 700, "shsh", -1);
+//		moveToPoint(-24, 24, 60, 1000, "boo", -1);
 	} else if (autonIndex == 0){
 	 	closeAuto();
 	} else if (autonIndex == 1){

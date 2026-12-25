@@ -10,12 +10,15 @@
  */
 
 #include "munch/vars.hpp"
+#include <math.h>
 
 // Settings
 const float WHEELCIRCUMFERENCE = 6.1742; // ! changed to 6.17422 from 6.1642 from the original 6.2832 based on tuning
 const float HORIZONTALENCODERDISTANCE = -2.75; // set h encoder distance from pivot point to 6 inches
 
 Position pivotGlobal = {0, 0, 0};
+
+bool settingPosition = false;
 
 float scaleTheta(float theta){
     return theta * IMU_SCALE;
@@ -43,18 +46,21 @@ float wrapTheta(float theta){
 
 // This is the local offset that the robot tracks from.
 Position trackingCenter = {0, 0, 0};
+Position trackingCenterBuffer = trackingCenter;
 
 void changeTrackingCenter(Position newCenter){
     // This changes the tracking center of the robot to a new point
-    trackingCenter = newCenter;
+    trackingCenterBuffer = newCenter;
 }
 
 // Set the position of the robot and account for the tracking point
 void setPosition(float x, float y, float theta){
+    settingPosition = true;
     imu.set_rotation(-theta * (180/M_PI));
-    // set theta to radians, the native unit for trig in c++
+    // Use theta in radians, the native unit for trig in c++
     pivotGlobal.x = x - (trackingCenter.x*cos(theta) - trackingCenter.y*sin(theta));
     pivotGlobal.y = y - (trackingCenter.y*cos(theta) + trackingCenter.x*sin(theta));
+    settingPosition = false;
 }
 
 // Odometry is updated in main using this function
@@ -64,6 +70,7 @@ void updateOdometry(){
     static double prevHeading = 0;
     static double prevPosV = 0;
     static double prevPosH = 0;
+    trackingCenter = trackingCenterBuffer;
 
     // Get sensor values
     float headingDeg = scaleTheta(-imu.get_rotation()); // heading in degrees for brain screen
@@ -124,6 +131,7 @@ void updateOdometry(){
     global.theta.average = averageHeading; // use for external odom calculations
     global.theta.degrees = headingDeg;
     global.theta.wrapped = wrapTheta(heading);
+    global.theta.wrappedReversed = wrapTheta(heading - M_PI);
 
     // Delay to let robot refresh
     pros::delay(10);
@@ -131,10 +139,10 @@ void updateOdometry(){
 
 int runOdom(){
     trackingCenter = frontClaw; // set tracking center to front claw position  
-    global.x = 0;
-    global.y = 0;
     while (true){
-        updateOdometry();
+        if (!settingPosition){
+            updateOdometry();
+        }
     }
     return 1;
 }

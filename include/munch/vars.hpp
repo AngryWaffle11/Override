@@ -25,6 +25,7 @@ struct Angle {
     float average; // average heading gathered from odometry in radians
     float degrees; // scaled unwrapped theta in degrees
     float wrapped; // wrapped heading in radians: [0, 2pi)
+    float wrappedReversed; // wrapped, but with the robot facing the opposite direction
 };
 struct Position {
     float x;
@@ -84,7 +85,7 @@ inline pros::aivision_code_s blue_yellow(3, 1);
 // Define globals used in odometry
 inline Position global = {0, 0, 0};
 inline const Position frontClaw = {9, 0, 0}; // claw offset in the robot's local frame
-inline const Position rearClaw = {6, 0, 0}; // rear claw offset in the robot's local frame
+inline const Position rearClaw = {-6, 0, 0}; // rear claw offset in the robot's local frame
 inline const Position center = {0, 0, 0}; // Center of the robot
 inline const float IMU_SCALE = 1.0082; // scales the imu to correct drift
 inline const double DRIVETRAIN_TRACKING_CONSTANT = 28/1098.033; // This converts drive encoder ticks to inches
@@ -128,7 +129,7 @@ inline bool enableSkillsMacro = false;
 // Define misc globals
 inline bool driverControl = false; // ends tasks that take control from the driver
 inline bool SKILLS = false; // this is for macro based things that use skills
-inline short autonIndex = 0; // this is the index of the currently selected autonomous
+inline short autonIndex = 2; // this is the index of the currently selected autonomous
 
 // Temporary variables
 inline Pid_Tuning temporary = {4.0, 0.8, 0.22}; // used for active tuning

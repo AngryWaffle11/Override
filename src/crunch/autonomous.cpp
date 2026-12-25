@@ -70,12 +70,12 @@ void closeAuto(){
     pros::delay(200);
     rightMotors.brake();
     leftMotors.brake();
+    wrist.retract();
     setPosition(-24, 54.25, global.theta.average); // reset position
     pros::delay(100);
 
     // Grab wallstack
        commentTerminal("Grab wallstack");
-    wrist.retract();
     pros::delay(50);
     liftPosition = 195;
     homeLift();
@@ -173,8 +173,11 @@ void farAuto(){
     armSide = 0; // set arm side to rear
     armHeight = 0; // set arm side to bottom
     changeTrackingCenter({0, 0, 0});
+    changeTrackingCenter(frontClaw);
     setPosition(-24, -58.5, (M_PI*3/2));
     setLiftPos(1); // move lift to starting position
+    leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
     // Score preload
         commentTerminal("Scoring preload");
@@ -183,60 +186,87 @@ void farAuto(){
     pros::delay(200);
     rightMotors.brake();
     leftMotors.brake();
+    wrist.retract();
     setPosition(-24, -54.25, global.theta.average); // reset position
-    pros::delay(100);
+    pros::delay(200);
 
     // Grab wallstack
         commentTerminal("Grab wallstack");
-    wrist.retract();
     pros::delay(50);
     liftPosition = 195;
     homeLift();
     wristControllerActive = true;
     changeTrackingCenter(frontClaw); // track from claw front
     pros::delay(150);
-    moveToPoint(-23.8, -68, 127, 500, "grab stack", 1);
+    moveToPoint(-23.8, -68, 127, 600, "grab stack", 1);
     pros::delay(200);
     setLiftPos(2);
 
     // Score Stack
         commentTerminal("Score stack");
-    updateHeading(180, 60, 800, "Turn out of alley");
-    setPosition(-22, -59, global.theta.average);
-    driveFor(-16, 80, 500, "Back away from alley");
-    updateHeading(169, 127, 700); // turn to stack
-    moveToPoint(-24, -48, 100, 700, "score wallstack on goal");
+    driveFor(-2, 120, 150);
+    updateHeading(180, 95, 500, "Turn out of alley");
+    setPosition(-31, -59, global.theta.average);
+    driveFor(-16, 100, 350, "Back away from alley");
+    updateHeading(138, 127, 400); // turn to stack
+    moveToPoint(-24, -48, 70, 450, "score wallstack on goal");
     pros::delay(150);
     maxLiftSpeed = 60;
     setLiftPos(1);
-    pros::delay(200);
+    pros::delay(100);
     setPosition(-24, -48, global.theta.average);
     claw.extend();
 
-    // // Flip toggle
-    //     commentTerminal("Flip toggle");
-    // driveFor(-13, 127, 600, "back away from goal");
-    // armControllerActive = false;
-    // wristControllerActive = false;
-    // armPosition = 2000;
-    // updateHeading(90, 80, 500, "face toggle");
-    // driveFor(-15, 120, 500);
-    // armPosition = 3100;
-    // wrist.extend();
-    // pros::delay(500);
-    // setPosition((70.5 - (rightProx.get_distance() / 25.4) - 5), -55, global.theta.average);
-    // driveFor(24, 100, 700);
+    // Flip toggle
+        commentTerminal("Flip toggle");
+    driveFor(-15, 127, 600, "back away from goal");
+    armControllerActive = false;
+    wristControllerActive = false;
+    armPosition = 2000;
+    updateHeading(90, 80, 300, "face toggle");
+    driveFor(-19, 120, 400);
+    changeTrackingCenter(center);
+    armPosition = 3100;
+    wrist.extend();
+    pros::delay(350);
+    driveFor(24, 100, 1000);
+    setPosition(cos(global.theta.average - (M_PI/2))*(70.5 - (rightProx.get_distance() / 25.4)- 4), -56.5, global.theta.average);
 
+
+    pros::delay(999999999);
     // Collect other wallstack
-    driveFor(-15, 127, 500, "back away from goal");
-    turnToPoint(0, -48, 600, "look towards middle of field");
-    moveToPoint(0, -48, 60, 1200, "move to middle of feild");
-    turnToPoint(24, -63, 600, "look at stack");
-    setLiftPos(1);
-    openClaw = true;
-    moveToPoint(24, -63, 60, 1200, "drive to stack");
+
+
+    wristControllerActive = true;
+    armControllerActive = true;
+    armSide = 0;
+    armHeight = 0;
+    turnToPoint(26, -67, 600, "face stack");
+    claw.extend();
+    moveToPoint(268, -69, 60, 1200, "drive to stack");
     claw.retract();
-    openClaw = false;
+    turnToPoint(12, -48, 600, "face middle");
+    moveToPoint(12, -48, 60, 1200, "drive to middle");
+    turnToPoint(24, -48, 600, "face goal");
+    setLiftPos(3);
+    pros::delay(200);
+    moveToPoint(24, -48, 60, 1200, "drive to goal");
+    setLiftPos(1);
+    pros::delay(200);
+
+
+
+    // driveFor(-15, 127, 500, "back away from goal");
+    // turnToPoint(0, -48, 600, "look towards middle of field");
+    // moveToPoint(0, -48, 60, 1200, "move to middle of feild");
+    // turnToPoint(24, -63, 600, "look at stack");
+    // setLiftPos(1);
+    // openClaw = true;
+    // moveToPoint(24, -63, 60, 1200, "drive to stack");
+    // claw.retract();
+    // openClaw = false;
+    
+
     // ! break here and test to make sure it can pick up correctly
 
     // ! Getting out of this spot may be fairly difficult. You may need to do several position resets, but the rest should be good

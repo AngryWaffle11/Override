@@ -11,6 +11,7 @@
 
 #include "munch/vars.hpp"
 #include "munch/computer.hpp"
+#include "munch/odometry.hpp"
 #include "pros/misc.h"
 
 using namespace pros;
@@ -124,8 +125,10 @@ void updateClaw(){
 void updateRoller(){
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)){
         roller.move(127);
+        changeTrackingCenter(rearClaw);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)){
         roller.move(-127);
+        changeTrackingCenter(frontClaw);
     } else {
         roller.brake();
         // if (SKILLS){
