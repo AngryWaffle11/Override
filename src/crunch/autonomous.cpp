@@ -132,37 +132,37 @@ void closeAuto(){
 
     // Score stack 2
         commentTerminal("Score stack 2");
-    turnToPoint(26, -48, 500, "face goal");
-    moveToPoint(26, -48, 127, 750, "drive to goal");
+    turnToPoint(23, -51, 500, "face goal");
+    moveToPoint(24, -51, 127, 750, "drive to goal");
     pros::delay(200);
     setLiftPos(2);
     pros::delay(200);
     setPosition(24, -48, global.theta.average);
     claw.extend();
-
 
     // Collect stack 3
         commentTerminal("Collect stack 3");
     driveFor(-15, 100, 750);
     setLiftPos(1);
-    turnToPoint(49, -49, 500, "face stack");
+    turnToPoint(48, -48, 500, "face stack");
     openClaw = true;
-    moveToPoint(49, -49, 60, 950, "drive to stack");
+    moveToPoint(48, -48, 60, 950, "drive to stack");
     claw.retract();
     openClaw = false;
-    setLiftPos(2);
+    liftPosition += 30;
 
     // Score stack 3 on goal
         commentTerminal("Score stack 3");
-    turnToPoint(24, -48, 500, "face goal");
+    turnToPoint(24, -46, 500, "face goal");
     armHeight = 1;
-    pros::delay(200);
-    moveToPoint(24, -48, 110, 1000, "move to goal");
     setLiftPos(1);
+    pros::delay(200);
+    moveToPoint(24, -46, 110, 1000, "move to goal");
+    pros::delay(100);
+    maxLiftSpeed = 60;
+    liftPosition = 0;
     pros::delay(50);
     setPosition(24, -48, global.theta.average);
-    claw.extend();
-
 }
 
 void farAuto(){
@@ -243,7 +243,7 @@ void farAuto(){
     armHeight = 0;
     turnToPoint(26, -67, 600, "face stack");
     claw.extend();
-    moveToPoint(268, -69, 60, 1200, "drive to stack");
+    moveToPoint(26, -69, 60, 1200, "drive to stack");
     claw.retract();
     turnToPoint(12, -48, 600, "face middle");
     moveToPoint(12, -48, 60, 1200, "drive to middle");
@@ -282,10 +282,17 @@ void skillsAuto(){
 
     // Collect matchload 1
         commentTerminal("Collect matchload 1");
+    claw.extend();
     maxLiftSpeed = 127;
     changeTrackingCenter(center);
+    leftMotors.move(-60);
+    rightMotors.move(-60);
+    pros::delay(150);
+    armHeight = 0;
+    setLiftPos(1);
     turnToPoint(60, -48, 600, "turn towards wall", -1);
     moveToPoint(60, -48, 60, 800, "back towards wall", -1);
+    homeLift();
     changeTrackingCenter(frontClaw);
     turnToPoint(60, -68, 600, "face loader");
     openClaw = true;
@@ -293,7 +300,7 @@ void skillsAuto(){
     claw.retract();
     openClaw = false;
     pros::delay(100);
-    setLiftPos(1);
+    liftPosition += 25;
 
     // // Score matchload 1 on goal
     // driveFor(-23, 127, 700, "back away from loader");
@@ -325,13 +332,13 @@ void skillsAuto(){
     // Score matchload on goal 2
         commentTerminal("Score matchload on goal 2");
     changeTrackingCenter(rearClaw);
-    turnToPoint(48, -24, 600, "Face goal with rear", -1);
-    driveFor(-15, 127, 400, "Back away from loader", 0.25, true);
+    driveFor(-10, 127, 400, "Back away from loader", 1.0, true);
+    turnToPoint(45, -24, 600, "Face goal with rear", -1);
     wristControllerActive = true;
     armControllerActive = true;
     armSide = 1; // swap arm sides
     setLiftPos(1);
-    moveToPoint(48, -24, 60, 1200, "Back into goal", -1);
+    moveToPoint(45, -24, 60, 1200, "Back into goal", -1);
     pros::delay(1000);
     liftPosition = 0; // lower lift completely
     pros::delay(100);
@@ -342,13 +349,19 @@ void skillsAuto(){
         commentTerminal("Collect matchload 2");
     changeTrackingCenter(frontClaw);
     armSide = 0;
+    setLiftPos(1);
     turnToPoint(60, -68, 600, "face loader");
     openClaw = true;
     moveToPoint(60, -68, 60, 1000, "drive to loader");
     pros::delay(100);
     claw.retract();
     openClaw = false;
-    setLiftPos(1);
+    leftMotors.move(-30);
+    rightMotors.move(-30);
+    pros::delay(100);
+    leftMotors.brake();
+    rightMotors.brake();
+    liftPosition += 25;
 
     // Score matchload 2 on goal 2
         commentTerminal("Score matchload 2 on goal 2");

@@ -29,7 +29,7 @@ void updateDrivetrain(int rotation, int lateral){
 
 // These are the controls for the composite lift
 bool loweringLift = false, lowerLiftFlag = false;
-bool manualControls = false;
+bool manualControls = true;
 void updateLift(){
     if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
         manualControls = !manualControls;
