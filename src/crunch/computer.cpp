@@ -27,6 +27,8 @@ float clamp(auto value, auto max_value){
 void homeLift(){
     int run_time = 0;
     int currentPosition = liftPosition;
+    int prevLiftSpeed = maxLiftSpeed;
+    maxLiftSpeed = 127;
     liftPosition = -3000; // this is a negative value to ensure the lift goes down all the way
     while(run_time < 2000){
         // Lower lift fully with one press
@@ -39,6 +41,7 @@ void homeLift(){
         run_time += 20;
     }
     liftPosition = currentPosition; // reset lift position to what it was before
+    maxLiftSpeed = prevLiftSpeed; // reset lift speed to what it was before
 }
 
 void setLiftPos(short position){
@@ -66,6 +69,18 @@ void waitForClick(){
         pros::delay(20);
     }
     click = false;
+}
+
+void press(int voltage, int timeout){
+    leftMotors.move(voltage);
+    rightMotors.move(voltage);
+    int run_time = 0;
+    while (run_time < timeout){
+        pros::delay(20);
+        run_time += 20;
+    }
+    leftMotors.brake();
+    rightMotors.brake();
 }
 
 // Angular pid tuning

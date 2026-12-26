@@ -287,7 +287,7 @@ void skillsAuto(){
     changeTrackingCenter(center);
     leftMotors.move(-60);
     rightMotors.move(-60);
-    pros::delay(150);
+    pros::delay(200);
     armHeight = 0;
     setLiftPos(1);
     turnToPoint(60, -48, 600, "turn towards wall", -1);
@@ -300,7 +300,7 @@ void skillsAuto(){
     claw.retract();
     openClaw = false;
     pros::delay(100);
-    liftPosition += 25;
+    liftPosition += 30;
 
     // // Score matchload 1 on goal
     // driveFor(-23, 127, 700, "back away from loader");
@@ -344,35 +344,33 @@ void skillsAuto(){
     pros::delay(100);
     setPosition(48, -24, global.theta.average);
     claw.extend();
+    pros::delay(100);
 
     // Collect matchload 2 from loader
         commentTerminal("Collect matchload 2");
     changeTrackingCenter(frontClaw);
-    armSide = 0;
     setLiftPos(1);
+    homeLift();
+    pros::delay(100);
+    armSide = 0; // swap arm to front
+    press(60, 100);
     turnToPoint(60, -68, 600, "face loader");
     openClaw = true;
     moveToPoint(60, -68, 60, 1000, "drive to loader");
     pros::delay(100);
     claw.retract();
     openClaw = false;
-    leftMotors.move(-30);
-    rightMotors.move(-30);
-    pros::delay(100);
-    leftMotors.brake();
-    rightMotors.brake();
-    liftPosition += 25;
+    press(30, 100);
+    liftPosition += 30;
 
     // Score matchload 2 on goal 2
         commentTerminal("Score matchload 2 on goal 2");
     changeTrackingCenter(rearClaw);
-    turnToPoint(48, -24, 600, "Face goal with rear", -1);
-    driveFor(-15, 127, 400, "Back away from loader", 0.25, true);
-    wristControllerActive = true;
-    armControllerActive = true;
-    armSide = 1; // swap arm sides
+    press(-60, 100);
+    turnToPoint(45, -24, 600, "Face goal with rear", -1);
+    armSide = 1; // swap arm sides to back
     setLiftPos(2);
-    moveToPoint(48, -24, 60, 1200, "Back into goal", -1);
+    moveToPoint(45, -24, 60, 1200, "Back into goal", -1);
     pros::delay(1000);
     setLiftPos(1);
     pros::delay(100);
@@ -383,154 +381,167 @@ void skillsAuto(){
         commentTerminal("Collect matchload 3");
     changeTrackingCenter(frontClaw);
     armSide = 0;
+    press(30, 100);
+    setLiftPos(1);
     turnToPoint(60, -68, 600, "face loader");
     openClaw = true;
     moveToPoint(60, -68, 60, 1000, "drive to loader");
     pros::delay(100);
     claw.retract();
     openClaw = false;
-    setLiftPos(1);
+    press(-30, 60);
+    liftPosition += 30;
 
     // Score matchload 3 on goal 2
         commentTerminal("Score matchload 3");
     changeTrackingCenter(rearClaw);
-    turnToPoint(48, -24, 600, "Face goal with rear", -1);
+    turnToPoint(45, -24, 600, "Face goal with rear", -1);
     driveFor(-15, 127, 400, "Back away from loader", 0.25, true);
-    wristControllerActive = true;
-    armControllerActive = true;
     armSide = 1; // swap arm sides
     setLiftPos(3);
-    moveToPoint(48, -24, 60, 1200, "Back into goal", -1);
+    moveToPoint(45, -24, 60, 1200, "Back into goal", -1);
     pros::delay(1000);
     setLiftPos(2);
     pros::delay(100);
     setPosition(48, -24, global.theta.average);
     claw.extend();
+    pros::delay(100);
 
     // Collect matchload 4 from loader
         commentTerminal("Collect matchload 4");
     changeTrackingCenter(frontClaw);
+    press(30, 100);
     armSide = 0;
+    setLiftPos(1);
+    homeLift();
     turnToPoint(60, -68, 600, "face loader");
     openClaw = true;
     moveToPoint(60, -68, 60, 1000, "drive to loader");
     pros::delay(100);
     claw.retract();
     openClaw = false;
-    setLiftPos(1);
+    press(-30, 60); // back out of goal slightly
+    liftPosition += 40;
 
     // Score matchload 4 on goal 2
         commentTerminal("Score matchload 4");
     changeTrackingCenter(rearClaw);
-    turnToPoint(48, -24, 600, "Face goal with rear", -1);
+    turnToPoint(45, -24, 600, "Face goal with rear", -1);
     driveFor(-15, 127, 400, "Back away from loader", 0.25, true);
-    wristControllerActive = true;
-    armControllerActive = true;
     armSide = 1; // swap arm sides
     armHeight = 1; // lift arm
     setLiftPos(2);
-    moveToPoint(48, -24, 60, 1200, "Back into goal", -1);
+    moveToPoint(45, -24, 60, 1200, "Back into goal", -1);
     pros::delay(1000);
     setLiftPos(1);
     pros::delay(100);
     setPosition(48, -24, global.theta.average);
     claw.extend();
+    pros::delay(100);
 
     // Collect matchload 5
         commentTerminal("Collect matchload 5");
     changeTrackingCenter(frontClaw);
     armSide = 0;
     armHeight = 0;
+    setLiftPos(1);
+    homeLift();
     turnToPoint(60, -68, 600, "face loader");
     openClaw = true;
     moveToPoint(60, -68, 60, 1000, "drive to loader");
     pros::delay(100);
     claw.retract();
     openClaw = false;
-    setLiftPos(1);
+    press(-30, 60);
+    liftPosition += 40;
 
     // Score matchload 5 on goal 2
         commentTerminal("Score matchload 5");
     changeTrackingCenter(rearClaw);
-    turnToPoint(48, -24, 600, "Face goal with rear", -1);
+    turnToPoint(45, -24, 600, "Face goal with rear", -1);
     driveFor(-15, 127, 400, "Back away from loader", 0.25, true);
-    wristControllerActive = true;
-    armControllerActive = true;
     armSide = 1; // swap arm sides
     armHeight = 1; // lift arm
     setLiftPos(3);
-    moveToPoint(48, -24, 60, 1200, "Back into goal", -1);
+    moveToPoint(45, -24, 60, 1200, "Back into goal", -1);
     pros::delay(1000);
     setLiftPos(2);
     pros::delay(100);
     setPosition(48, -24, global.theta.average);
     claw.extend();
+    pros::delay(100);
 
     // Collect mathcload 6 from loader
         commentTerminal("Collect matchload 6");
     changeTrackingCenter(frontClaw);
     armSide = 0;
     armHeight = 0;
+    setLiftPos(1);
+    homeLift();
     turnToPoint(60, -68, 600, "face loader");
     openClaw = true;
     moveToPoint(60, -68, 60, 1000, "drive to loader");
     pros::delay(100);
     claw.retract();
     openClaw = false;
-    setLiftPos(1);
+    press(-30, 60);
+    liftPosition += 40;
 
     // Score matchload 6 on goal 2
         commentTerminal("Score matchload 6");
     changeTrackingCenter(rearClaw);
-    turnToPoint(48, -24, 600, "Face goal with rear", -1);
+    turnToPoint(45, -24, 600, "Face goal with rear", -1);
     driveFor(-15, 127, 400, "Back away from loader", 0.25, true);
-    wristControllerActive = true;
-    armControllerActive = true;
     armSide = 1; // swap arm sides
     armHeight = 1; // lift arm
-    setLiftPos(3);
-    moveToPoint(48, -24, 60, 1200, "Back into goal", -1);
+    setLiftPos(4);
+    moveToPoint(45, -24, 60, 1200, "Back into goal", -1);
     pros::delay(1000);
-    setLiftPos(2);
+    setLiftPos(3);
     pros::delay(100);
     setPosition(48, -24, global.theta.average);
     claw.extend();
+    pros::delay(100);
 
     // Collect matchload 7 from loader
         commentTerminal("Collect matchload 7");
     changeTrackingCenter(frontClaw);
     armSide = 0;
     armHeight = 0;
+    setLiftPos(1);
+    homeLift();
     turnToPoint(60, -68, 600, "face loader");
     openClaw = true;
     moveToPoint(60, -68, 60, 1000, "drive to loader");
     pros::delay(100);
     claw.retract();
     openClaw = false;
-    setLiftPos(1);
+    press(-30, 60);
+    liftPosition += 40;
 
     // Score matchload 7 on goal 3
         commentTerminal("Score matchload 7");
     changeTrackingCenter(rearClaw);
-    turnToPoint(60, -24, 600, "turn rear to alley", -1);
-    moveToPoint(60, -24, 60, 800, "move to alley", -1);
+    turnToPoint(36, -24, 600, "turn rear to alley", -1);
+    moveToPoint(36, -24, 60, 1000, "move to alley", -1);
     wristControllerActive = true;
     armSide = 1;
     setLiftPos(1);
     turnToPoint(48, 24, 600, "Face rear to goal 3", -1);
     moveToPoint(48, 24, 60, 1200);
     pros::delay(100);
-    liftPosition = 0;
+    liftPosition = 0; // Score on goal 3
     pros::delay(200);
     setPosition(48, 24, global.theta.average);
     claw.extend();
+    pros::delay(100);
 
     // Flip toggle 2
         commentTerminal("Flip toggle 2");
     armSide = 0;
     armHeight = 1;
     setLiftPos(1);
-    driveFor(15, 127, 500, "back away from goal");
+    press(-60, 150);
     changeTrackingCenter(frontClaw);
     turnToPoint(60, 0, 600, "turn to center of toggle");
     moveToPoint(60, 0, 60, 1000, "move to center of toggle");
@@ -542,6 +553,7 @@ void skillsAuto(){
     wrist.extend();
     pros::delay(500);
     // ! this position reset will be wrong if it is detecting the blue loader
+    // ! fun position reset time!
     setPosition((70.5 - (rightProx.get_distance() / 25.4) - 5), -55, global.theta.average);
 
     pros::delay(99999999);

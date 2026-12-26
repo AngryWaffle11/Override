@@ -7,6 +7,7 @@ void setLiftPos(short position);
 void waitForLift(int timeout = 2000);
 void waitForArm(int timeout = 2000);
 void waitForClick();
+void press(int voltage, int timeout);
 void updateHeading(float setPoint, int maxSpeed, int timeout, const char * comment = "No task specified", bool instantTimeout = false);
 void turnToPoint(float x, float y, int timeout, const char * comment = "No task specified", int direction = 1, bool instantTimeout = false);
 void moveToPoint(float x, float y, int maxSpeed, int timeout, const char * comment = "No task specified", int direction = 1, int minSpeed = 0, bool instantTimeout = false);
